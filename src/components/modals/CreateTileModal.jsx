@@ -1,0 +1,225 @@
+import { useState } from "react";
+import { T, WIDGET_REGISTRY, ALL_TAGS } from "@constants";
+import { TagChip } from "@components/ui/TagChip";
+
+export function CreateTileModal({ open, onClose, onCreate }) {
+  const [title, setTitle] = useState("");
+  const [baseWidget, setBase] = useState("task");
+  const [selTags, setSel] = useState([]);
+
+  if (!open) return null;
+
+  const submit = () => {
+    if (!title.trim()) return;
+    onCreate({ title: title.trim(), baseWidget, tags: selTags });
+    setTitle("");
+    setBase("task");
+    setSel([]);
+    onClose();
+  };
+
+  return (
+    <>
+      <div
+        onClick={onClose}
+        style={{
+          position: "fixed",
+          inset: 0,
+          background: "rgba(6,6,8,0.82)",
+          zIndex: 300,
+          backdropFilter: "blur(6px)",
+          WebkitBackdropFilter: "blur(6px)",
+        }}
+      />
+      <div
+        style={{
+          position: "fixed",
+          top: "50%",
+          left: "50%",
+          transform: "translate(-50%,-50%)",
+          width: 460,
+          background: T.surface,
+          border: `1px solid ${T.active}`,
+          borderRadius: 16,
+          zIndex: 301,
+          padding: "24px",
+          boxShadow: "0 40px 100px rgba(0,0,0,0.95)",
+          maxHeight: "88vh",
+          overflowY: "auto",
+          animation: "cmdIn 0.18s cubic-bezier(0.4,0,0.2,1)",
+        }}
+      >
+        <h2
+          style={{
+            margin: "0 0 18px",
+            fontSize: 16,
+            fontWeight: 900,
+            fontFamily: "'Syne',sans-serif",
+            color: T.primary,
+          }}
+        >
+          New Module
+        </h2>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 13 }}>
+          <input
+            autoFocus
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && submit()}
+            placeholder="Module title"
+            style={{
+              background: T.raised,
+              border: `1px solid ${T.subtle}`,
+              borderRadius: 9,
+              padding: "10px 13px",
+              fontSize: 14,
+              color: T.primary,
+              outline: "none",
+              fontFamily: "inherit",
+              transition: "border-color 0.15s, box-shadow 0.15s",
+            }}
+            onFocus={(e) => {
+              e.currentTarget.style.borderColor = T.focus;
+              e.currentTarget.style.boxShadow = T.focusRing;
+            }}
+            onBlur={(e) => {
+              e.currentTarget.style.borderColor = T.subtle;
+              e.currentTarget.style.boxShadow = "none";
+            }}
+          />
+
+          <div>
+            <p
+              style={{
+                margin: "0 0 7px",
+                fontSize: 9.5,
+                color: T.muted,
+                fontFamily: "monospace",
+                textTransform: "uppercase",
+                letterSpacing: "0.08em",
+              }}
+            >
+              Base Layer
+            </p>
+            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+              {Object.entries(WIDGET_REGISTRY).map(([type, wt]) => (
+                <div
+                  key={type}
+                  onClick={() => setBase(type)}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 11,
+                    padding: "9px 11px",
+                    borderRadius: 9,
+                    cursor: "pointer",
+                    border: `1px solid ${baseWidget === type ? `${wt.color}50` : T.subtle}`,
+                    background:
+                      baseWidget === type ? `${wt.color}0C` : "transparent",
+                    transition: "all 0.15s",
+                  }}
+                >
+                  <span style={{ fontSize: 13, color: wt.color }}>
+                    {wt.icon}
+                  </span>
+                  <div style={{ flex: 1 }}>
+                    <div
+                      style={{
+                        fontSize: 12,
+                        fontWeight: 700,
+                        color: T.primary,
+                      }}
+                    >
+                      {wt.label}
+                    </div>
+                    <div style={{ fontSize: 9.5, color: T.muted }}>
+                      {wt.desc}
+                    </div>
+                  </div>
+                  {baseWidget === type && (
+                    <span style={{ color: wt.color, fontSize: 11 }}>✓</span>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <p
+              style={{
+                margin: "0 0 7px",
+                fontSize: 9.5,
+                color: T.muted,
+                fontFamily: "monospace",
+                textTransform: "uppercase",
+                letterSpacing: "0.08em",
+              }}
+            >
+              Tags
+            </p>
+            <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+              {ALL_TAGS.map((t) => (
+                <TagChip
+                  key={t}
+                  tag={t}
+                  xs
+                  active={selTags.includes(t)}
+                  onClick={() =>
+                    setSel((p) =>
+                      p.includes(t) ? p.filter((x) => x !== t) : [...p, t],
+                    )
+                  }
+                />
+              ))}
+            </div>
+          </div>
+
+          <div style={{ display: "flex", gap: 7, marginTop: 4 }}>
+            <button
+              onClick={onClose}
+              style={{
+                flex: 1,
+                padding: "10px",
+                background: "none",
+                border: `1px solid ${T.subtle}`,
+                borderRadius: 9,
+                color: T.secondary,
+                cursor: "pointer",
+                fontFamily: "inherit",
+                fontSize: 13,
+                outline: "none",
+                transition: "border-color 0.15s",
+              }}
+              onFocus={(e) => (e.currentTarget.style.borderColor = T.focus)}
+              onBlur={(e) => (e.currentTarget.style.borderColor = T.subtle)}
+            >
+              Cancel
+            </button>
+            <button
+              onClick={submit}
+              style={{
+                flex: 2,
+                padding: "10px",
+                background: T.gold,
+                border: "none",
+                borderRadius: 9,
+                color: T.void,
+                cursor: "pointer",
+                fontFamily: "inherit",
+                fontSize: 13,
+                fontWeight: 900,
+                outline: "none",
+                transition: "opacity 0.15s",
+              }}
+              onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.88")}
+              onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
+            >
+              Create Module →
+            </button>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}

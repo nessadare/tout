@@ -1,0 +1,260 @@
+import { useState, useEffect, useCallback } from "react";
+import { T, WIDGET_REGISTRY } from "@constants";
+import { focusProps } from "@utils/helpers";
+import { TagChip } from "@components/ui/TagChip";
+import { WidgetBadge } from "@components/ui/WidgetBadge";
+import { WidgetRenderer } from "@components/widgets/WidgetRenderer";
+
+export function TileExpandedOverlay({
+  tile,
+  onClose,
+  onUpdate,
+  onGapFill,
+  isGapFilling,
+}) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  const updateWidget = useCallback(
+    (wid, updated) => {
+      onUpdate({
+        ...tile,
+        widgets: tile.widgets.map((w) => (w.id === wid ? updated : w)),
+      });
+    },
+    [tile, onUpdate],
+  );
+
+  return (
+    <>
+      <div
+        onClick={onClose}
+        style={{
+          position: "fixed",
+          inset: 0,
+          zIndex: 200,
+          background: "rgba(6,6,8,0.80)",
+          backdropFilter: "blur(10px)",
+          WebkitBackdropFilter: "blur(10px)",
+          opacity: mounted ? 1 : 0,
+          transition: "opacity 0.28s cubic-bezier(0.4,0,0.2,1)",
+          willChange: "opacity",
+        }}
+      />
+      <div
+        style={{
+          position: "fixed",
+          top: "50%",
+          left: "50%",
+          width: "85vw",
+          maxWidth: 1080,
+          height: "85vh",
+          maxHeight: 820,
+          transform: mounted
+            ? "translate(-50%,-50%) scale(1)"
+            : "translate(-50%,-50%) scale(0.90)",
+          opacity: mounted ? 1 : 0,
+          transition:
+            "transform 0.32s cubic-bezier(0.34,1.56,0.64,1), opacity 0.28s cubic-bezier(0.4,0,0.2,1)",
+          willChange: "transform, opacity",
+          zIndex: 201,
+          background: T.surface,
+          border: `1px solid ${T.active}`,
+          borderRadius: 18,
+          overflow: "hidden",
+          display: "flex",
+          flexDirection: "column",
+          boxShadow: `0 40px 120px rgba(0,0,0,0.92), 0 0 0 1px ${tile.color}18`,
+        }}
+      >
+        <div
+          style={{
+            height: 2,
+            background: `linear-gradient(90deg,${tile.color}90,transparent)`,
+            flexShrink: 0,
+          }}
+        />
+
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 14,
+            padding: "18px 24px 14px",
+            borderBottom: `1px solid ${T.hairline}`,
+            flexShrink: 0,
+          }}
+        >
+          <div
+            style={{
+              width: 38,
+              height: 38,
+              borderRadius: 10,
+              flexShrink: 0,
+              background: `${tile.color}18`,
+              border: `1px solid ${tile.color}30`,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: 18,
+            }}
+          >
+            {tile.emoji}
+          </div>
+
+          <div style={{ flex: 1 }}>
+            <h2
+              style={{
+                margin: 0,
+                fontSize: 20,
+                fontWeight: 900,
+                color: T.primary,
+                fontFamily: "'Syne',sans-serif",
+                letterSpacing: "-0.01em",
+              }}
+            >
+              {tile.title}
+            </h2>
+            <div style={{ display: "flex", gap: 5, marginTop: 5 }}>
+              {tile.tags.map((t) => (
+                <TagChip key={t} tag={t} xs />
+              ))}
+            </div>
+          </div>
+
+          <div style={{ display: "flex", gap: 8 }}>
+            <button
+              onClick={() => onGapFill(tile.id)}
+              disabled={isGapFilling}
+              {...focusProps}
+              style={{
+                background: T.gold20,
+                border: `1px solid ${T.gold}50`,
+                borderRadius: 8,
+                padding: "7px 14px",
+                color: T.gold,
+                fontSize: 11,
+                fontFamily: "monospace",
+                fontWeight: 800,
+                letterSpacing: "0.06em",
+                cursor: isGapFilling ? "not-allowed" : "pointer",
+                opacity: isGapFilling ? 0.6 : 1,
+                outline: "none",
+                transition: "background 0.15s",
+              }}
+              onMouseEnter={(e) => {
+                if (!isGapFilling) e.currentTarget.style.background = T.gold40;
+              }}
+              onMouseLeave={(e) =>
+                (e.currentTarget.style.background = T.gold20)
+              }
+            >
+              {isGapFilling ? "✦ THINKING..." : "✦ BRIDGE GAPS"}
+            </button>
+
+            <button
+              onClick={onClose}
+              {...focusProps}
+              style={{
+                background: T.raised,
+                border: `1px solid ${T.subtle}`,
+                borderRadius: 8,
+                width: 34,
+                height: 34,
+                color: T.secondary,
+                cursor: "pointer",
+                fontSize: 16,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                outline: "none",
+                transition: "background 0.15s",
+              }}
+              onMouseEnter={(e) =>
+                (e.currentTarget.style.background = T.overlay)
+              }
+              onMouseLeave={(e) =>
+                (e.currentTarget.style.background = T.raised)
+              }
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <div
+          style={{
+            flex: 1,
+            overflowY: "auto",
+            padding: "20px 24px",
+            display: "flex",
+            flexDirection: "column",
+            gap: 16,
+          }}
+        >
+          {tile.widgets.length === 0 ? (
+            <div
+              style={{
+                flex: 1,
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 10,
+                opacity: 0.3,
+              }}
+            >
+              <span style={{ fontSize: 40 }}>⊕</span>
+              <p
+                style={{
+                  color: T.secondary,
+                  fontFamily: "monospace",
+                  fontSize: 13,
+                  margin: 0,
+                }}
+              >
+                Drop widgets to begin
+              </p>
+            </div>
+          ) : (
+            tile.widgets.map((widget) => (
+              <div
+                key={widget.id}
+                style={{
+                  background: T.raised,
+                  border: `1px solid ${T.subtle}`,
+                  borderRadius: 12,
+                  padding: "16px 18px",
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                    marginBottom: 12,
+                  }}
+                >
+                  <WidgetBadge type={widget.type} />
+                  {widget.title && (
+                    <span style={{ fontSize: 11, color: T.muted }}>
+                      {widget.title}
+                    </span>
+                  )}
+                </div>
+                <WidgetRenderer
+                  widget={widget}
+                  onUpdate={(updated) => updateWidget(widget.id, updated)}
+                />
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+    </>
+  );
+}
