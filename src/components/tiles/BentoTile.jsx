@@ -22,6 +22,9 @@ export function BentoTile({
   const isBlank = tile.widgets.length === 0;
   const collapsed = rect.collapsed;
 
+  // Handle special "+" tile
+  const isAddTile = tile.id === "__add_tile__";
+
   const [newWidgetIds, setNewWidgetIds] = useState(new Set());
   const prevWidgetCount = useRef(tile.widgets.length);
 
@@ -45,16 +48,26 @@ export function BentoTile({
   }, [tile.widgets.length]);
 
   const [ripple, setRipple] = useState(false);
+  const [addTileHovered, setAddTileHovered] = useState(false);
 
   // Placement mode: fade non-hot tiles to 30%
   const opacity = isDragging ? (isHot ? 1 : 0.3) : 1;
 
-  // Hot tile gets blue glow
+  // Hot tile gets blue glow; add tile gets hover effect
   const boxShadow =
-    isHot && isDragging
-      ? `0 0 0 2px ${T.focus}, 0 0 24px ${T.focus}40`
-      : "none";
-  const borderColor = isHot && isDragging ? T.focus : T.hairline;
+    isAddTile && addTileHovered
+      ? `0 0 0 1px ${T.focus}60, 0 0 12px ${T.focus}40`
+      : isHot && isDragging
+        ? `0 0 0 2px ${T.focus}, 0 0 24px ${T.focus}40`
+        : "none";
+  const borderColor =
+    isAddTile && addTileHovered
+      ? T.focus
+      : isHot && isDragging
+        ? T.focus
+        : T.hairline;
+  const tileBackground =
+    isAddTile && addTileHovered ? `${T.focus}05` : T.surface;
 
   const updateWidget = useCallback(
     (wid, updated) => {
@@ -109,6 +122,16 @@ export function BentoTile({
       const widgetType = e.dataTransfer.getData("widget-type");
       const sandboxRaw = e.dataTransfer.getData("sandbox-item");
       const sandboxItemId = e.dataTransfer.getData("sandbox-item-id");
+
+      // For the "+" tile, only handle widget creation
+      if (isAddTile) {
+        if (widgetType) {
+          onExpand(tile.id); // This will trigger the create modal via the parent callback
+        }
+        endDrag();
+        setHotTileId(null);
+        return;
+      }
 
       let nextTile = { ...tile };
       let updated = false;
@@ -271,14 +294,24 @@ export function BentoTile({
       endDrag();
       setHotTileId(null);
     },
-    [tile, onUpdateTile, endDrag, setHotTileId, onSandboxItemDropped],
+    [
+      tile,
+      onUpdateTile,
+      endDrag,
+      setHotTileId,
+      onSandboxItemDropped,
+      isAddTile,
+      onExpand,
+    ],
   );
 
   return (
     <motion.div
-      onDragOver={handleDragOver}
-      onDragLeave={handleDragLeave}
-      onDrop={handleDrop}
+      onDragOver={isAddTile ? (e) => e.preventDefault() : handleDragOver}
+      onDragLeave={isAddTile ? undefined : handleDragLeave}
+      onDrop={isAddTile ? undefined : handleDrop}
+      onMouseEnter={isAddTile ? () => setAddTileHovered(true) : undefined}
+      onMouseLeave={isAddTile ? () => setAddTileHovered(false) : undefined}
       initial={false}
       animate={{
         left: rect.left,
@@ -295,17 +328,18 @@ export function BentoTile({
       }}
       style={{
         position: "absolute",
-        background: T.surface,
+        background: tileBackground,
         border: `1px solid ${borderColor}`,
         borderRadius: 14,
         boxShadow,
-        padding: collapsed ? "10px 16px" : "14px 16px",
+        padding: collapsed && !isAddTile ? "10px 16px" : "14px 16px",
         display: "flex",
         flexDirection: "column",
         overflow: "hidden",
+        cursor: isAddTile ? "pointer" : "default",
       }}
     >
-      {ripple && (
+      {ripple && !isAddTile && (
         <motion.div
           initial={{ opacity: 1, scale: 0.7 }}
           animate={{ opacity: 0, scale: 1.2 }}
@@ -320,21 +354,79 @@ export function BentoTile({
         />
       )}
 
-      <div
-        style={{
-          position: "absolute",
-          top: 0,
-          left: 14,
-          right: 14,
-          height: 1.5,
-          background: `linear-gradient(90deg, ${tile.color}70, transparent)`,
-          opacity: collapsed ? 0.3 : 0.55,
-          transition: "opacity 0.3s",
-          borderRadius: "0 0 2px 2px",
-        }}
-      />
-
-      {collapsed ? (
+      {/* Special rendering for the "+" New Tile tile */}
+      {isAddTile ? (
+        collapsed ? (
+          // smaller layout when collapsed
+          <div
+            onClick={() => onExpand(tile.id)}
+            style={{
+              display: "flex",
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "center",
+              height: "100%",
+              cursor: "pointer",
+              color: addTileHovered ? T.secondary : T.muted,
+              gap: 4,
+              transition: "color 0.2s",
+            }}
+          >
+            <span style={{ fontSize: 32, opacity: 0.4 }}>+</span>
+            <div
+              style={{
+                fontFamily: "monospace",
+                fontSize: 11,
+                letterSpacing: "0.08em",
+                fontWeight: 700,
+                whiteSpace: "nowrap",
+              }}
+            >
+              NEW TILE
+            </div>
+          </div>
+        ) : (
+          <div
+            onClick={() => onExpand(tile.id)}
+            onDragOver={(e) => e.preventDefault()}
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              height: "100%",
+              cursor: "pointer",
+              color: addTileHovered ? T.secondary : T.muted,
+              gap: 10,
+              transition: "color 0.2s",
+            }}
+          >
+            <span style={{ fontSize: 32, opacity: 0.4 }}>+</span>
+            <div style={{ textAlign: "center" }}>
+              <div
+                style={{
+                  fontFamily: "monospace",
+                  fontSize: 11,
+                  letterSpacing: "0.08em",
+                  fontWeight: 700,
+                  marginBottom: 4,
+                }}
+              >
+                NEW TILE
+              </div>
+              <div
+                style={{
+                  fontFamily: "monospace",
+                  fontSize: 9,
+                  opacity: 0.6,
+                }}
+              >
+                Click or drag widget
+              </div>
+            </div>
+          </div>
+        )
+      ) : collapsed ? (
         <div
           style={{
             display: "flex",
@@ -396,6 +488,20 @@ export function BentoTile({
         </div>
       ) : (
         <>
+          <div
+            style={{
+              position: "absolute",
+              top: 0,
+              left: 14,
+              right: 14,
+              height: 1.5,
+              background: `linear-gradient(90deg, ${tile.color}70, transparent)`,
+              opacity: 0.55,
+              transition: "opacity 0.3s",
+              borderRadius: "0 0 2px 2px",
+            }}
+          />
+
           <div
             style={{
               display: "flex",

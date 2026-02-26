@@ -36,6 +36,20 @@ export function TileExpandedOverlay({
     [tile, onUpdate],
   );
 
+  const moveWidget = useCallback(
+    (wid, direction) => {
+      const idx = tile.widgets.findIndex((w) => w.id === wid);
+      if (idx === -1) return;
+      const newIdx = idx + direction;
+      if (newIdx < 0 || newIdx >= tile.widgets.length) return;
+      const newWidgets = [...tile.widgets];
+      const [item] = newWidgets.splice(idx, 1);
+      newWidgets.splice(newIdx, 0, item);
+      onUpdate({ ...tile, widgets: newWidgets });
+    },
+    [tile, onUpdate],
+  );
+
   const handleCloseEditMenu = useCallback(() => {
     setShowEditMenu(false);
   }, []);
@@ -177,7 +191,11 @@ export function TileExpandedOverlay({
             <button
               onClick={handlePinToggle}
               {...focusProps}
-              title={tile.pinned ? "Unpin tile (always visible)" : "Pin tile (never collapse)"}
+              title={
+                tile.pinned
+                  ? "Unpin tile (always visible)"
+                  : "Pin tile (never collapse)"
+              }
               style={{
                 background: tile.pinned ? T.gold20 : T.raised,
                 border: `1px solid ${tile.pinned ? T.gold : T.subtle}`,
@@ -290,7 +308,7 @@ export function TileExpandedOverlay({
               </p>
             </div>
           ) : (
-            tile.widgets.map((widget) => (
+            tile.widgets.map((widget, index) => (
               <div
                 key={widget.id}
                 style={{
@@ -309,11 +327,57 @@ export function TileExpandedOverlay({
                   }}
                 >
                   <WidgetBadge type={widget.type} />
-                  {widget.title && (
-                    <span style={{ fontSize: 11, color: T.muted }}>
-                      {widget.title}
-                    </span>
-                  )}
+                  {/* editable title */}
+                  <input
+                    value={widget.title || ""}
+                    onChange={(e) =>
+                      updateWidget(widget.id, {
+                        ...widget,
+                        title: e.target.value,
+                      })
+                    }
+                    placeholder="Title"
+                    style={{
+                      fontSize: 11,
+                      color: T.muted,
+                      background: "transparent",
+                      border: "none",
+                      outline: "none",
+                      width: 120,
+                    }}
+                  />
+                  {/* reorder controls */}
+                  <div style={{ display: "flex", gap: 4, marginLeft: "auto" }}>
+                    <button
+                      onClick={() => moveWidget(widget.id, -1)}
+                      disabled={index === 0}
+                      style={{
+                        background: "none",
+                        border: "none",
+                        cursor: index === 0 ? "default" : "pointer",
+                        color: T.secondary,
+                        fontSize: 12,
+                      }}
+                    >
+                      ▲
+                    </button>
+                    <button
+                      onClick={() => moveWidget(widget.id, 1)}
+                      disabled={index === tile.widgets.length - 1}
+                      style={{
+                        background: "none",
+                        border: "none",
+                        cursor:
+                          index === tile.widgets.length - 1
+                            ? "default"
+                            : "pointer",
+                        color: T.secondary,
+                        fontSize: 12,
+                      }}
+                    >
+                      ▼
+                    </button>
+                  </div>
                 </div>
                 <WidgetRenderer
                   widget={widget}

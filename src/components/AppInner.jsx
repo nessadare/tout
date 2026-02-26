@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo, useRef } from "react";
 
 import { useDrag } from "@contexts/DragContext";
 import { useGridLayout } from "@hooks/useGridLayout";
@@ -24,7 +24,6 @@ import { SandboxDrawer } from "./modals/SandboxDrawer";
 import { CommandPalette } from "./modals/CommandPalette";
 import { CreateTileModal } from "./modals/CreateTileModal";
 import { TileExpandedOverlay } from "./modals/TileExpandedOverlay";
-import { computeLayout } from "@utils/layoutEngine";
 
 export function AppInner() {
   const [tiles, setTiles] = useState(SEED_TILES);
@@ -37,8 +36,32 @@ export function AppInner() {
   const [createOpen, setCreateOpen] = useState(false);
 
   const { isDragging, dragType, endDrag } = useDrag();
-  const { gridRef, layout } = useGridLayout(tiles, activeLens);
 
+  // Add virtual "+" tile to tiles for layout calculation
+  const tilesWithAddButton = useMemo(() => {
+    return [
+      ...tiles,
+      {
+        id: "__add_tile__",
+        title: "+ New Tile",
+        emoji: "+",
+        color: T.ghost,
+        tags: [],
+        pinned: false,
+        w: 1,
+        h: 1,
+        widgets: [],
+      },
+    ];
+  }, [tiles]);
+
+  // show a placeholder while dragging a widget over the grid
+  const placeholderFlag = isDragging && dragType === "widget";
+  const { gridRef, layout } = useGridLayout(
+    tilesWithAddButton,
+    activeLens,
+    placeholderFlag,
+  );
   const gridHeight = layout.get("__height__")?.height || 600;
 
   // Keyboard shortcuts
@@ -52,7 +75,7 @@ export function AppInner() {
     },
     onSandbox: () => setSandboxOpen(true),
   });
-  
+
   const updateTile = useCallback((updated) => {
     setTiles((p) => p.map((t) => (t.id === updated.id ? updated : t)));
   }, []);
@@ -401,11 +424,12 @@ export function AppInner() {
           ))}
           <span style={{ fontSize: 9, color: T.muted, marginLeft: 4 }}>
             {(() => {
-              const collapsedCount = tiles.filter((tile) => {
-                const rect = layout.get(tile.id);
-                return rect && rect.collapsed;
+              const filteredCount = tiles.filter((tile) => {
+                if (!activeLens || activeLens.length === 0) return true;
+                if (tile.pinned) return true;
+                return tile.tags.some((t) => activeLens.includes(t));
               }).length;
-              return `${tiles.length - collapsedCount} active · ${collapsedCount} collapsed`;
+              return `${filteredCount} active · ${tiles.length - filteredCount} filtered`;
             })()}
           </span>
           <button
@@ -429,7 +453,7 @@ export function AppInner() {
         </div>
       )}
 
-      {/* BENTO GRID */}
+      {/* BENTO GRID - Absolute positioning with smart packing */}
       <motion.main
         ref={gridRef}
         onDragOver={(e) => e.preventDefault()}
@@ -439,162 +463,51 @@ export function AppInner() {
         style={{
           position: "relative",
           padding: `18px ${PADDING}px 120px`,
-          maxWidth: 1200,
+          maxWidth: 1400,
           margin: "0 auto",
           height: gridHeight + 100,
           transition: "height 0.4s cubic-bezier(0.34,1.56,0.64,1)",
         }}
       >
-        {tiles.map((tile) => {
+        {/* render placeholder if layout engine calculated one */}
+        {layout.get("__add_tile_placeholder__") && (
+          <motion.div
+            style={{
+              position: "absolute",
+              left: layout.get("__add_tile_placeholder__")?.left,
+              top: layout.get("__add_tile_placeholder__")?.top,
+              width: layout.get("__add_tile_placeholder__")?.width,
+              height: layout.get("__add_tile_placeholder__")?.height,
+              background: T.gold10,
+              border: `2px dashed ${T.gold}`,
+              borderRadius: 14,
+              pointerEvents: "none",
+              zIndex: 5,
+            }}
+          />
+        )}
+
+        {tilesWithAddButton.map((tile) => {
           const rect = layout.get(tile.id);
           if (!rect) return null;
+
           return (
             <BentoTile
               key={tile.id}
               tile={tile}
               rect={rect}
-              onUpdateTile={updateTile}
-              onGapFill={handleGapFill}
+              onUpdateTile={tile.id === "__add_tile__" ? undefined : updateTile}
+              onGapFill={tile.id === "__add_tile__" ? undefined : handleGapFill}
               isGapFilling={gapFillId === tile.id}
-              onExpand={setExpandedId}
+              onExpand={
+                tile.id === "__add_tile__"
+                  ? () => setCreateOpen(true)
+                  : setExpandedId
+              }
               onSandboxItemDropped={handleSandboxItemDropped}
             />
           );
         })}
-
-        {/* Add tile slot - use layout engine to position as next tile */}
-        {(() => {
-          // Create a phantom tile to get its position from the layout engine
-          const tilesWithPlaceholder = [
-            ...tiles,
-            {
-              id: "__add_tile_placeholder__",
-              w: 1,
-              h: 1,
-              tags: [],
-              pinned: false,
-              widgets: [],
-              title: "Placeholder",
-              emoji: "+",
-              color: T.ghost,
-            },
-          ];
-
-          // Run layout engine with the phantom tile
-          const layoutWithPlaceholder = computeLayout(
-            tilesWithPlaceholder,
-            activeLens,
-            containerW,
-          );
-          const placeholderRect = layoutWithPlaceholder.get(
-            "__add_tile_placeholder__",
-          );
-
-          if (!placeholderRect) return null;
-
-          return (
-            <div
-              onClick={() => setCreateOpen(true)}
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={(e) => {
-                e.preventDefault();
-                const wt = e.dataTransfer.getData("widget-type");
-                if (wt) {
-                  const reg = WIDGET_REGISTRY[wt];
-                  createTile({
-                    title: `New ${reg.label}`,
-                    baseWidget: wt,
-                    tags: [],
-                  });
-                }
-                endDrag();
-              }}
-              style={{
-                position: "absolute",
-                left: placeholderRect.left,
-                top: placeholderRect.top,
-                width: placeholderRect.width,
-                height: placeholderRect.height,
-                background: "transparent",
-                border: `1.5px dashed ${isDragging ? `${T.focus}50` : T.ghost}`,
-                borderRadius: 14,
-                padding: "14px 16px",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                justifyContent: "center",
-                cursor: "pointer",
-                color: T.muted,
-                gap: 10,
-                transition: [
-                  "left   0.4s cubic-bezier(0.34,1.56,0.64,1)",
-                  "top    0.4s cubic-bezier(0.34,1.56,0.64,1)",
-                  "width  0.4s cubic-bezier(0.34,1.56,0.64,1)",
-                  "height 0.4s cubic-bezier(0.34,1.56,0.64,1)",
-                  "border-color 0.2s",
-                  "color 0.2s",
-                  "opacity 0.2s",
-                  "background 0.2s",
-                ].join(", "),
-                willChange: "left, top, width, height, opacity",
-                opacity: isDragging ? 0.85 : 1,
-                boxSizing: "border-box",
-              }}
-              onMouseEnter={(e) => {
-                if (!isDragging) {
-                  e.currentTarget.style.borderColor = `${T.focus}60`;
-                  e.currentTarget.style.color = T.secondary;
-                  e.currentTarget.style.background = `${T.focus}05`;
-                }
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.borderColor = isDragging
-                  ? `${T.focus}50`
-                  : T.ghost;
-                e.currentTarget.style.color = T.muted;
-                e.currentTarget.style.background = "transparent";
-              }}
-            >
-              {/* Accent line at top */}
-              <div
-                style={{
-                  position: "absolute",
-                  top: 0,
-                  left: 14,
-                  right: 14,
-                  height: 1.5,
-                  background: `linear-gradient(90deg, ${T.muted}40, transparent)`,
-                  opacity: 0.3,
-                  borderRadius: "0 0 2px 2px",
-                }}
-              />
-
-              <span style={{ fontSize: 32, opacity: 0.4 }}>+</span>
-              <div style={{ textAlign: "center" }}>
-                <div
-                  style={{
-                    fontFamily: "monospace",
-                    fontSize: 11,
-                    letterSpacing: "0.08em",
-                    fontWeight: 700,
-                    marginBottom: 4,
-                  }}
-                >
-                  NEW MODULE
-                </div>
-                <div
-                  style={{
-                    fontFamily: "monospace",
-                    fontSize: 9,
-                    opacity: 0.6,
-                  }}
-                >
-                  Click or drag widget
-                </div>
-              </div>
-            </div>
-          );
-        })()}
       </motion.main>
 
       <FABToolbox onCreateBlankTile={createBlankTile} />

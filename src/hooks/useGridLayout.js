@@ -1,7 +1,7 @@
 import { useMemo, useState, useLayoutEffect, useRef } from "react";
 import { computeLayout } from "@utils/layoutEngine";
 
-export function useGridLayout(tiles, activeLens) {
+export function useGridLayout(tiles, activeLens, placeholderTile = false) {
   const gridRef = useRef(null);
   const [containerW, setContainerW] = useState(900);
 
@@ -32,8 +32,8 @@ export function useGridLayout(tiles, activeLens) {
     if (!tiles || tiles.length === 0 || containerW < 300) {
       return new Map([["__height__", { height: 600 }]]);
     }
-    return computeLayout(tiles, activeLens, containerW);
-  }, [tiles, activeLens, containerW]);
+    return computeLayout(tiles, activeLens, containerW, placeholderTile);
+  }, [tiles, activeLens, containerW, placeholderTile]);
 
   return { gridRef, layout };
 }
