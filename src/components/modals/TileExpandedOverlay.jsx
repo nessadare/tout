@@ -4,15 +4,22 @@ import { focusProps } from "@utils/helpers";
 import { TagChip } from "@components/ui/TagChip";
 import { WidgetBadge } from "@components/ui/WidgetBadge";
 import { WidgetRenderer } from "@components/widgets/WidgetRenderer";
+import { TileEditMenu } from "@components/tiles/TileEditMenu";
 
 export function TileExpandedOverlay({
   tile,
   onClose,
   onUpdate,
+  onTileDeleted,
   onGapFill,
   isGapFilling,
 }) {
   const [mounted, setMounted] = useState(false);
+  const [showEditMenu, setShowEditMenu] = useState(false);
+
+  const handlePinToggle = useCallback(() => {
+    onUpdate({ ...tile, pinned: !tile.pinned });
+  }, [tile, onUpdate]);
 
   useEffect(() => {
     const raf = requestAnimationFrame(() => setMounted(true));
@@ -28,6 +35,10 @@ export function TileExpandedOverlay({
     },
     [tile, onUpdate],
   );
+
+  const handleCloseEditMenu = useCallback(() => {
+    setShowEditMenu(false);
+  }, []);
 
   return (
     <>
@@ -71,6 +82,18 @@ export function TileExpandedOverlay({
           boxShadow: `0 40px 120px rgba(0,0,0,0.92), 0 0 0 1px ${tile.color}18`,
         }}
       >
+        {showEditMenu && (
+          <TileEditMenu
+            tile={tile}
+            onClose={handleCloseEditMenu}
+            onUpdate={onUpdate}
+            onDelete={() => {
+              onTileDeleted?.(tile.id);
+              handleCloseEditMenu();
+              onClose();
+            }}
+          />
+        )}
         <div
           style={{
             height: 2,
@@ -127,6 +150,52 @@ export function TileExpandedOverlay({
           </div>
 
           <div style={{ display: "flex", gap: 8 }}>
+            <button
+              onClick={() => setShowEditMenu((v) => !v)}
+              {...focusProps}
+              style={{
+                background: showEditMenu ? T.gold20 : T.raised,
+                border: `1px solid ${showEditMenu ? T.gold : T.subtle}`,
+                borderRadius: 8,
+                padding: "7px 12px",
+                color: showEditMenu ? T.gold : T.secondary,
+                fontSize: 11,
+                fontFamily: "monospace",
+                fontWeight: 700,
+                letterSpacing: "0.04em",
+                cursor: "pointer",
+                outline: "none",
+                transition: "background 0.15s, border-color 0.15s",
+                display: "flex",
+                alignItems: "center",
+                gap: 6,
+              }}
+            >
+              <span style={{ fontSize: 12 }}>✎</span>
+              <span>Edit</span>
+            </button>
+            <button
+              onClick={handlePinToggle}
+              {...focusProps}
+              title={tile.pinned ? "Unpin tile (always visible)" : "Pin tile (never collapse)"}
+              style={{
+                background: tile.pinned ? T.gold20 : T.raised,
+                border: `1px solid ${tile.pinned ? T.gold : T.subtle}`,
+                borderRadius: 8,
+                width: 34,
+                height: 34,
+                color: tile.pinned ? T.gold : T.secondary,
+                cursor: "pointer",
+                fontSize: 14,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                outline: "none",
+                transition: "background 0.15s, border-color 0.15s",
+              }}
+            >
+              {tile.pinned ? "◆" : "◇"}
+            </button>
             <button
               onClick={() => onGapFill(tile.id)}
               disabled={isGapFilling}

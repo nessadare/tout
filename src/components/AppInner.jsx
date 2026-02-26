@@ -625,6 +625,10 @@ export function AppInner() {
           tile={expandedTile}
           onClose={() => setExpandedId(null)}
           onUpdate={updateTile}
+          onTileDeleted={(tileId) => {
+            setTiles((p) => p.filter((t) => t.id !== tileId));
+            setExpandedId(null);
+          }}
           onGapFill={handleGapFill}
           isGapFilling={gapFillId === expandedId}
         />
