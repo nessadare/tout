@@ -3,14 +3,21 @@ import { T } from "@constants";
 
 export function CommandPalette({ open, onClose, onCreateTile, onSetLens }) {
   const [q, setQ] = useState("");
-  const ref = useRef();
+  const [active, setActive] = useState(false);
+  const ref = useRef(null);
 
-  useEffect(() => {
-    if (open) {
-      setTimeout(() => ref.current?.focus(), 50);
-      setQ("");
-    }
-  }, [open]);
+useEffect(() => {
+  if (open) {
+    const raf = requestAnimationFrame(() => setActive(true));
+    setTimeout(() => ref.current?.focus(), 50);
+    setQ("");
+    return () => cancelAnimationFrame(raf);
+  } else {
+    setActive(false);
+  }
+}, [open]);
+  
+  if (!open) return null;
 
   const cmds = [
     {
@@ -87,6 +94,7 @@ export function CommandPalette({ open, onClose, onCreateTile, onSetLens }) {
           background: "rgba(6,6,8,0.82)",
           zIndex: 300,
           backdropFilter: "blur(6px)",
+          opacity: active ? 1 : 0,
           WebkitBackdropFilter: "blur(6px)",
         }}
       />
@@ -95,7 +103,9 @@ export function CommandPalette({ open, onClose, onCreateTile, onSetLens }) {
           position: "fixed",
           top: "18%",
           left: "50%",
-          transform: "translateX(-50%)",
+          transform: active
+            ? "translateX(-50%) translateY(0) scale(1)"
+            : "translateX(-50%) translateY(-10px) scale(0.98)",
           width: 460,
           background: T.surface,
           border: `1px solid ${T.active}`,
@@ -103,7 +113,10 @@ export function CommandPalette({ open, onClose, onCreateTile, onSetLens }) {
           zIndex: 301,
           overflow: "hidden",
           boxShadow: `0 40px 100px rgba(0,0,0,0.95), 0 0 0 1px ${T.gold}18`,
-          animation: "cmdIn 0.18s cubic-bezier(0.4,0,0.2,1)",
+          opacity: active ? 1 : 0,
+          transition:
+            "transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease",
+          // animation: "cmdIn 0.18s cubic-bezier(0.4,0,0.2,1)",
         }}
       >
         <div
