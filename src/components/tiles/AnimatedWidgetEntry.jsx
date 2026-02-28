@@ -18,14 +18,16 @@ export function AnimatedWidgetEntry({ widget, onUpdate, isNew }) {
       style={{
         opacity: visible ? 1 : 0,
         transform: visible
-          ? "translateY(0) scaleY(1)"
-          : "translateY(6px) scaleY(0.97)",
-        transition: visible
-          ? "opacity 0.28s cubic-bezier(0.34,1.56,0.64,1), transform 0.28s cubic-bezier(0.34,1.56,0.64,1)"
-          : "none",
+          ? "translateY(0) scale(1)"
+          : "translateY(8px) scale(0.97)",
+        transition: visible ? "opacity 0.15s cubic-bezier(0.4,0,0.2,1), transform 0.15s cubic-bezier(0.4,0,0.2,1)" : "none",
+
         willChange: "opacity, transform",
-        transformOrigin: "top center",
-      }}
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        transformOrigin: "top",
+        }}
     >
       <WidgetRenderer widget={widget} onUpdate={onUpdate} />
     </div>

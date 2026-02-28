@@ -175,8 +175,8 @@ export function TaskWidget({ widget, onUpdate }) {
             transition: "border-color 0.15s, box-shadow 0.15s",
           }}
           onFocus={(e) => {
-            e.currentTarget.style.borderColor = T.focus;
-            e.currentTarget.style.boxShadow = T.focusRing;
+            e.currentTarget.style.borderColor = T.violet;
+            e.currentTarget.style.boxShadow = T.violetFocusRing;
           }}
           onBlur={(e) => {
             e.currentTarget.style.borderColor = T.subtle;

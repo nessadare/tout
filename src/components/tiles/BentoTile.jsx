@@ -56,18 +56,18 @@ export function BentoTile({
   // Hot tile gets blue glow; add tile gets hover effect
   const boxShadow =
     isAddTile && addTileHovered
-      ? `0 0 0 1px ${T.focus}60, 0 0 12px ${T.focus}40`
+      ? `0 0 0 1px ${tile.color}60, 0 0 12px ${tile.color}40`
       : isHot && isDragging
-        ? `0 0 0 2px ${T.focus}, 0 0 24px ${T.focus}40`
+        ? `0 0 0 2px ${tile.color}, 0 0 24px ${tile.color}40`
         : "none";
   const borderColor =
     isAddTile && addTileHovered
-      ? T.focus
+      ? tile.color
       : isHot && isDragging
-        ? T.focus
+        ? tile.color
         : T.hairline;
   const tileBackground =
-    isAddTile && addTileHovered ? `${T.focus}05` : T.surface;
+    isAddTile && addTileHovered ? `${tile.color}05` : T.surface;
 
   const updateWidget = useCallback(
     (wid, updated) => {
@@ -305,10 +305,20 @@ export function BentoTile({
     ],
   );
 
+  const handleAddTileDragOver = useCallback(
+    (e) => {
+      e.preventDefault();
+      if (isDragging && hotTileId !== tile.id) {
+        setHotTileId(tile.id);
+      }
+    },
+    [isDragging, tile.id, hotTileId, setHotTileId],
+  );
+
   return (
     <motion.div
-      onDragOver={isAddTile ? (e) => e.preventDefault() : handleDragOver}
-      onDragLeave={isAddTile ? undefined : handleDragLeave}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
       onDrop={isAddTile ? undefined : handleDrop}
       onMouseEnter={isAddTile ? () => setAddTileHovered(true) : undefined}
       onMouseLeave={isAddTile ? () => setAddTileHovered(false) : undefined}
@@ -350,6 +360,7 @@ export function BentoTile({
             borderRadius: 14,
             pointerEvents: "auto", // ensure drops are received
             background: `radial-gradient(circle at center, ${T.focus}20 0%, transparent 70%)`,
+            backgroundSize: "200% 200%",
           }}
         />
       )}
@@ -531,7 +542,7 @@ export function BentoTile({
               <button
                 onClick={() => onExpand(tile.id)}
                 title="Expand tile"
-                {...focusProps}
+                {...focusProps(tile.color)}
                 style={{
                   background: "none",
                   border: "none",
@@ -550,7 +561,7 @@ export function BentoTile({
                     fontWeight: 800,
                     color: T.primary,
                     fontFamily: "'Syne','JetBrains Mono',monospace",
-                    letterSpacing: "0.01em",
+                    letterSpacing: "0.04em",
                   }}
                 >
                   {tile.title}

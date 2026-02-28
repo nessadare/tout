@@ -19,8 +19,8 @@ export function NoteWidget({ widget, onUpdate }) {
         style={{
           background: T.raised,
           borderRadius: 8,
-          border: `1px solid ${editing ? T.focus : T.subtle}`,
-          boxShadow: editing ? T.focusRing : "none",
+          border: `1px solid ${editing ? T.gold : T.subtle}`,
+          boxShadow: editing ? T.goldFocusRing : "none",
           transition: "border-color 0.15s, box-shadow 0.15s",
           overflow: "hidden",
         }}

@@ -5,6 +5,7 @@ import { TagChip } from "@components/ui/TagChip";
 import { WidgetBadge } from "@components/ui/WidgetBadge";
 import { WidgetRenderer } from "@components/widgets/WidgetRenderer";
 import { TileEditMenu } from "@components/tiles/TileEditMenu";
+import { EditableWidgetTitle } from "@components/ui/EditableWidgetTitle";
 
 export function TileExpandedOverlay({
   tile,
@@ -16,6 +17,8 @@ export function TileExpandedOverlay({
 }) {
   const [mounted, setMounted] = useState(false);
   const [showEditMenu, setShowEditMenu] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
 
   const handlePinToggle = useCallback(() => {
     onUpdate({ ...tile, pinned: !tile.pinned });
@@ -327,25 +330,30 @@ export function TileExpandedOverlay({
                   }}
                 >
                   <WidgetBadge type={widget.type} />
-                  {/* editable title */}
-                  <input
-                    value={widget.title || ""}
-                    onChange={(e) =>
-                      updateWidget(widget.id, {
-                        ...widget,
-                        title: e.target.value,
-                      })
-                    }
-                    placeholder="Title"
+                  {/* Editable Title with Pencil Icon */}
+                  <div
                     style={{
-                      fontSize: 11,
-                      color: T.muted,
-                      background: "transparent",
-                      border: "none",
-                      outline: "none",
-                      width: 120,
+                      display: "inline-grid",
+                      alignItems: "center",
+                      // Column 1 is auto-sized by the mirror; Column 2 is the pencil
+                      gridTemplateColumns: "auto 18px",
+                      gap: "2px",
+                      cursor: "text",
                     }}
-                  />
+                    onMouseEnter={() => setIsHovered(true)}
+                    onMouseLeave={() => setIsHovered(false)}
+                  >
+                    <EditableWidgetTitle
+                      widget={widget}
+                      color={WIDGET_REGISTRY[widget.type]?.color || T.gold}
+                      onUpdateTitle={(newTitle) =>
+                        updateWidget(widget.id, {
+                          ...widget,
+                          title: newTitle,
+                        })
+                      }
+                    />
+                  </div>
                   {/* reorder controls */}
                   <div style={{ display: "flex", gap: 4, marginLeft: "auto" }}>
                     <button
@@ -358,6 +366,14 @@ export function TileExpandedOverlay({
                         color: T.secondary,
                         fontSize: 12,
                       }}
+                      // change color on hover only if not disabled
+                      onMouseEnter={(e) => {
+                        if (index !== 0)
+                          e.currentTarget.style.color = T.primary;
+                      }}
+                      onMouseLeave={(e) =>
+                        (e.currentTarget.style.color = T.secondary)
+                      }
                     >
                       ▲
                     </button>
@@ -373,6 +389,13 @@ export function TileExpandedOverlay({
                             : "pointer",
                         color: T.secondary,
                         fontSize: 12,
+                      }}
+                      onMouseEnter={(e) => {
+                        if (index !== tile.widgets.length - 1)
+                          e.currentTarget.style.color = T.primary;
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.color = T.secondary;
                       }}
                     >
                       ▼

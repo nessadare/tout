@@ -15,8 +15,8 @@ export function MediaGridWidget({ widget }) {
             cursor: "pointer",
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.borderColor = `${T.gold}40`;
-            e.currentTarget.style.background = T.gold10;
+            e.currentTarget.style.borderColor = `${T.lime}50`;
+            e.currentTarget.style.background = T.overlay;
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.borderColor = T.subtle;

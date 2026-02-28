@@ -90,6 +90,7 @@ export function TileEditMenu({ tile, onClose, onUpdate, onDelete }) {
               color: T.primary,
               fontSize: 12,
               outline: "none",
+              fontFamily: "monospace",
             }}
           />
         ) : (
@@ -108,11 +109,34 @@ export function TileEditMenu({ tile, onClose, onUpdate, onDelete }) {
               alignItems: "center",
               justifyContent: "space-between",
               gap: 6,
+              fontFamily: "monospace",
             }}
           >
-            <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>{tile.title}</span>
-            <span style={{ flexShrink: 0, display: "flex", alignItems: "center" }} title="Edit name">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={T.muted} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <span
+              style={{
+                flex: 1,
+                minWidth: 0,
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+              }}
+            >
+              {tile.title}
+            </span>
+            <span
+              style={{ flexShrink: 0, display: "flex", alignItems: "center" }}
+              title="Edit name"
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke={T.muted}
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
                 <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
                 <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
               </svg>
@@ -137,9 +161,11 @@ export function TileEditMenu({ tile, onClose, onUpdate, onDelete }) {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
+            fontFamily: "monospace",
+            letterSpacing: "0.08em",
           }}
         >
-          <span>Color</span>
+          <span>COLOR</span>
           <div
             style={{
               width: 16,
@@ -207,9 +233,11 @@ export function TileEditMenu({ tile, onClose, onUpdate, onDelete }) {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
+            fontFamily: "monospace",
+            letterSpacing: "0.08em",
           }}
         >
-          <span>Icon</span>
+          <span>ICON</span>
           <span style={{ fontSize: 16 }}>{tile.emoji}</span>
         </button>
 
@@ -267,9 +295,11 @@ export function TileEditMenu({ tile, onClose, onUpdate, onDelete }) {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
+            fontFamily: "monospace",
+            letterSpacing: "0.08em",
           }}
         >
-          <span>Size</span>
+          <span>SIZE</span>
           <span style={{ fontSize: 10, color: T.muted }}>
             {tile.w}×{tile.h}
           </span>
@@ -289,30 +319,31 @@ export function TileEditMenu({ tile, onClose, onUpdate, onDelete }) {
                 overflow: "hidden",
               }}
             >
-              {Object.entries(TILE_SIZES).map(([key, size]) => (
-                <button
-                  key={key}
-                  onClick={() => {
-                    onUpdate?.({ ...tile, w: size.w, h: size.h });
-                    setShowSizePicker(false);
-                  }}
-                  style={{
-                    padding: "6px 8px",
-                    background:
-                      tile.w === size.w && tile.h === size.h
-                        ? T.gold20
-                        : T.raised,
-                    border: `1px solid ${tile.w === size.w && tile.h === size.h ? T.gold : T.subtle}`,
-                    borderRadius: 6,
-                    color: T.primary,
-                    fontSize: 10,
-                    cursor: "pointer",
-                    textAlign: "left",
-                  }}
-                >
-                  {size.label}
-                </button>
-              ))}
+                                              {Object.entries(TILE_SIZES).map(([key, size]) => (
+                                                <button
+                                                  key={key}
+                                                  onClick={() => {
+                                                    onUpdate?.({ ...tile, w: size.w, h: size.h });
+                                                    setShowSizePicker(false);
+                                                  }}
+                                                  style={{
+                                                    padding: "6px 8px",
+                                                    background:
+                                                      tile.w === size.w && tile.h === size.h
+                                                        ? T.gold20
+                                                        : T.raised,
+                                                    border: `1px solid ${tile.w === size.w && tile.h === size.h ? T.gold : T.subtle}`,
+                                                    borderRadius: 6,
+                                                    color: T.primary,
+                                                    fontSize: 10,
+                                                    cursor: "pointer",
+                                                    textAlign: "left",
+                                                    fontFamily: "monospace",
+                                                  }}
+                                                >
+                                                  {size.label}
+                                                </button>
+                                              ))}
             </motion.div>
           )}
         </AnimatePresence>
@@ -380,7 +411,9 @@ export function TileEditMenu({ tile, onClose, onUpdate, onDelete }) {
         }}
       >
         <span>{tile.pinned ? "◆" : "◇"}</span>
-        <span>{tile.pinned ? "Unpin Tile" : "Pin Tile"}</span>
+        <span style={{ fontFamily: "monospace", letterSpacing: "0.08em" }}>
+          {tile.pinned ? "UNPIN TILE" : "PIN TILE"}
+        </span>
       </button>
 
       <button
@@ -400,7 +433,9 @@ export function TileEditMenu({ tile, onClose, onUpdate, onDelete }) {
         }}
       >
         <span>🗑</span>
-        <span>Delete Tile</span>
+        <span style={{ fontFamily: "monospace", letterSpacing: "0.08em" }}>
+          DELETE TILE
+        </span>
       </button>
 
       <ConfirmModal

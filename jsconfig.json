@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"],
+      "@components/*": ["src/components/*"],
+      "@tiles/*": ["src/components/tiles/*"],
+      "@widgets/*": ["src/components/widgets/*"],
+      "@modals/*": ["src/components/modals/*"],
+      "@ui/*": ["src/components/ui/*"],
+      "@hooks/*": ["src/hooks/*"],
+      "@contexts/*": ["src/contexts/*"],
+      "@utils/*": ["src/utils/*"],
+      "@constants": ["src/constants/index.js"],
+      "@data/*": ["src/data/*"]
+    }
+  },
+  "include": ["src"]
+}

@@ -19,6 +19,8 @@ export const T = {
   gold40: "rgba(201,162,39,0.40)",
   focus: "#4B8EF0",
   focusRing: "0 0 0 1px rgba(75,142,240,0.40), 0 0 18px rgba(75,142,240,0.14)",
+  goldFocusRing: "0 0 0 1px rgba(201,162,39,0.40), 0 0 18px rgba(201,162,39,0.14)",
+  violetFocusRing: "0 0 0 1px rgba(123,104,238,0.40), 0 0 18px rgba(123,104,238,0.14)",
   dropRing: "0 0 0 1.5px rgba(75,142,240,0.55), 0 0 28px rgba(75,142,240,0.20)",
   dropBorder: "rgba(75,142,240,0.55)",
   violet: "#7B68EE",
