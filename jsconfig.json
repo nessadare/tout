@@ -1,5 +1,7 @@
 {
   "compilerOptions": {
+    "checkJs": true,
+    "jsx": "react-jsx",
     "baseUrl": ".",
     "paths": {
       "@/*": ["src/*"],
@@ -11,7 +13,7 @@
       "@hooks/*": ["src/hooks/*"],
       "@contexts/*": ["src/contexts/*"],
       "@utils/*": ["src/utils/*"],
-      "@constants": ["src/constants/index.js"],
+      "@constants": ["src/constants/index.js"], // why??
       "@data/*": ["src/data/*"]
     }
   },

@@ -211,7 +211,13 @@ export function AppInner() {
       <PlacementBanner isDragging={isDragging} dragType={dragType} />
 
       {/* TOP NAV */}
-      <Navbar/>
+      <Navbar
+        activeLens={activeLens}
+        setLens={setLens}
+        setCmdOpen={setCmdOpen}
+        setSandboxOpen={setSandboxOpen}
+        sandbox={sandbox}
+      />
 
       {/* Lens status bar */}
       {/* Only show when a lens is active, or if there are filtered items (to avoid empty state confusion)*/}
@@ -240,7 +246,7 @@ export function AppInner() {
             ◎ LENS
           </span>
           {activeLens.map((t) => (
-            <TagChip key={t} tag={t} active xs />
+            <TagChip key={t} tag={t} active onClick={() => setLens((p) => p.filter((l) => l !== t))} xs />
           ))}
           <span style={{ fontSize: 9, color: T.muted, marginLeft: 4 }}>
             {(() => {
@@ -249,7 +255,7 @@ export function AppInner() {
                 if (tile.pinned) return true;
                 return tile.tags.some((t) => activeLens.includes(t));
               }).length;
-              return `${filteredCount} active · ${tiles.length - filteredCount} filtered`;
+              return `${filteredCount} tiles active · ${tiles.length - filteredCount} filtered`;
             })()}
           </span>
           <button
@@ -268,8 +274,8 @@ export function AppInner() {
             }}
             onFocus={(e) => (e.currentTarget.style.color = T.primary)}
             onBlur={(e) => (e.currentTarget.style.color = T.muted)}
-            onMouseEnter={(e) => (e.currentTarget.style.opacity = 0.8)}
-            onMouseLeave={(e) => (e.currentTarget.style.opacity = 1)}
+            onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.8")}
+            onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
           >
             Clear ✕
           </button>

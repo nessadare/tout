@@ -1,7 +1,11 @@
 
 import { T } from "@constants";
+import { ALL_TAGS } from "@constants";
+import { focusProps } from "@utils/helpers";
+import { TagChip } from "./TagChip";
 
-export function Navbar() {
+export function Navbar({ activeLens, setLens, setCmdOpen, setSandboxOpen, sandbox }) {
+
   return (
     <header
       style={{
@@ -18,7 +22,6 @@ export function Navbar() {
         gap: 20, // CHANGED from 16
       }}
     >
-      console.log(completelyfakevar123)
       <div
         style={{
           display: "flex",

@@ -14,3 +14,4 @@ export const focusProps = (color) => ({
     e.currentTarget.style.boxShadow = "none";
   },
 });
+
