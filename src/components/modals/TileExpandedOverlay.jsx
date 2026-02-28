@@ -161,7 +161,7 @@ export function TileExpandedOverlay({
             </h2>
             <div style={{ display: "flex", gap: 5, marginTop: 5 }}>
               {tile.tags.map((t) => (
-                <TagChip key={t} tag={t} xs />
+                <TagChip key={t} tag={t} xs active={null} onClick={null} onMouseEnter={null} onMouseLeave={null} />
               ))}
             </div>
           </div>

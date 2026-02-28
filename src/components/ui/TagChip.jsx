@@ -2,10 +2,12 @@ import { T } from "@constants";
 import { focusProps } from "@utils/helpers";
 
 
-export function TagChip({ tag, active, onClick, xs = false }) {
+export function TagChip({ tag, active, onClick, xs = false, onMouseEnter, onMouseLeave }) {
   return (
     <button
       onClick={onClick}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
       {...focusProps}
       style={{
         padding: xs ? "2px 7px" : "3px 9px",

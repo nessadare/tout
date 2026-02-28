@@ -31,7 +31,6 @@ export function Navbar({ activeLens, setLens, setCmdOpen, setSandboxOpen, sandbo
         }}
       >
         {" "}
-        {/* CHANGED from gap: 10 */}
         <div
           style={{
             width: 38, // CHANGED from 30
@@ -88,9 +87,9 @@ export function Navbar({ activeLens, setLens, setCmdOpen, setSandboxOpen, sandbo
           onClick={() => setLens([])}
           {...focusProps}
           style={{
-            padding: "4px 13px", // CHANGED from "3px 11px"
+            padding: "4px 13px",
             borderRadius: 999,
-            fontSize: 10.5, // CHANGED from 9.5
+            fontSize: 10.5,
             fontFamily: "monospace",
             fontWeight: 800,
             letterSpacing: "0.05em",
@@ -112,9 +111,11 @@ export function Navbar({ activeLens, setLens, setCmdOpen, setSandboxOpen, sandbo
             active={activeLens.includes(tag)}
             onClick={() =>
               setLens((p) =>
-                p.includes(tag) ? p.filter((t) => t !== tag) : [...p, tag],
+                p.includes(tag) ? p.filter((t) => t !== tag) : [...p, tag]
               )
             }
+            onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.8")}
+            onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
           />
         ))}
       </div>
@@ -143,6 +144,8 @@ export function Navbar({ activeLens, setLens, setCmdOpen, setSandboxOpen, sandbo
             e.currentTarget.style.borderColor = T.subtle;
             e.currentTarget.style.boxShadow = "none";
           }}
+          onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.8")}
+          onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
         >
           ⌘K
         </button>

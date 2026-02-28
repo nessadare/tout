@@ -177,6 +177,14 @@ export function FABToolbox({ onCreateBlankTile }) {
           outline: "none",
           zIndex: 62,
         }}
+        // increase size on hover + transition
+        onMouseEnter={(e) => {
+          e.currentTarget.style.transform = "scale(1.08)";
+          e.currentTarget.style.transition = "transform 0.2s cubic-bezier(0.4,0,0.2,1)";
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.transform = "scale(1)";
+        }}
       >
         <span
           style={{

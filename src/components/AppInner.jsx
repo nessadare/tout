@@ -246,7 +246,15 @@ export function AppInner() {
             ◎ LENS
           </span>
           {activeLens.map((t) => (
-            <TagChip key={t} tag={t} active onClick={() => setLens((p) => p.filter((l) => l !== t))} xs />
+            <TagChip
+              key={t}
+              tag={t}
+              active
+              onClick={() => setLens((p) => p.filter((l) => l !== t))}
+              xs
+              onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.8")}
+              onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
+            />
           ))}
           <span style={{ fontSize: 9, color: T.muted, marginLeft: 4 }}>
             {(() => {
@@ -373,6 +381,7 @@ export function AppInner() {
           }}
           onGapFill={handleGapFill}
           isGapFilling={gapFillId === expandedId}
+          
         />
       )}
 
