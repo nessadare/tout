@@ -61,7 +61,7 @@ export function AppInner() {
   const { gridRef, layout } = useGridLayout(
     tilesWithAddButton,
     activeLens,
-    placeholderFlag,
+    placeholderFlag
   );
   const gridHeight = layout.get("__height__")?.height || 600;
 
@@ -115,7 +115,7 @@ export function AppInner() {
             };
           }),
         };
-      }),
+      })
     );
     setGapFillId(null);
   }, []);
@@ -178,17 +178,20 @@ export function AppInner() {
 
   const expandedTile = tiles.find((t) => t.id === expandedId);
 
+  // only create tile if widget dropped on add tile, not on nothing/grid
+
   const handleGridDrop = useCallback(
     (e) => {
       e.preventDefault();
       const wt = e.dataTransfer.getData("widget-type");
       if (wt) {
-        const reg = WIDGET_REGISTRY[wt];
-        createTile({ title: `New ${reg.label}`, baseWidget: wt, tags: [] });
-      }
-      endDrag();
+          const reg = WIDGET_REGISTRY[wt];
+          createTile({ title: `New ${reg.label}`, baseWidget: wt, tags: [] });
+        }
+        endDrag();
+      
     },
-    [createTile, endDrag],
+    [createTile, endDrag]
   );
 
   const handleSandboxItemDropped = useCallback((itemId) => {
@@ -293,8 +296,6 @@ export function AppInner() {
       {/* BENTO GRID - Absolute positioning with smart packing */}
       <motion.main
         ref={gridRef}
-        onDragOver={(e) => e.preventDefault()}
-        onDrop={handleGridDrop}
         animate={{ height: gridHeight + 100 }}
         transition={{ type: "spring", stiffness: 200, damping: 25 }}
         style={{
@@ -328,9 +329,16 @@ export function AppInner() {
           const rect = layout.get(tile.id);
           if (!rect) return null;
 
+          const isAddTile = tile.id === "__add_tile__";
+
           return (
-            <BentoTile
+            <div
               key={tile.id}
+              onDragOver={isAddTile ? handleGridDrop : undefined}
+              onDragLeave={isAddTile ? (e) => e.preventDefault() : undefined}
+              onDrop={isAddTile ? handleGridDrop : undefined}
+            >
+            <BentoTile
               tile={tile}
               rect={rect}
               onUpdateTile={tile.id === "__add_tile__" ? undefined : updateTile}
@@ -343,6 +351,7 @@ export function AppInner() {
               }
               onSandboxItemDropped={handleSandboxItemDropped}
             />
+            </div>
           );
         })}
       </motion.main>
@@ -381,7 +390,6 @@ export function AppInner() {
           }}
           onGapFill={handleGapFill}
           isGapFilling={gapFillId === expandedId}
-          
         />
       )}
 

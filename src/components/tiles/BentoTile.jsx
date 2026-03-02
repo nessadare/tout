@@ -31,7 +31,7 @@ export function BentoTile({
   useEffect(() => {
     if (tile.widgets.length > prevWidgetCount.current) {
       const newest = tile.widgets[tile.widgets.length - 1];
-      setNewWidgetIds((s) => new Set([...s, newest.id]));
+      setNewWidgetIds((s) => new Set([...Array.from(s), newest.id]));
       const t = setTimeout(
         () =>
           setNewWidgetIds((s) => {
@@ -305,16 +305,6 @@ export function BentoTile({
     ],
   );
 
-  const handleAddTileDragOver = useCallback(
-    (e) => {
-      e.preventDefault();
-      if (isDragging && hotTileId !== tile.id) {
-        setHotTileId(tile.id);
-      }
-    },
-    [isDragging, tile.id, hotTileId, setHotTileId],
-  );
-
   return (
     <motion.div
       onDragOver={handleDragOver}
@@ -410,7 +400,8 @@ export function BentoTile({
               color: addTileHovered ? T.secondary : T.muted,
               gap: 10,
               transition: "color 0.2s",
-            }}
+              }}
+              
           >
             <span style={{ fontSize: 32, opacity: 0.4 }}>+</span>
             <div style={{ textAlign: "center" }}>
@@ -473,7 +464,15 @@ export function BentoTile({
             }}
           >
             {tile.tags.slice(0, 2).map((t) => (
-              <TagChip key={t} tag={t} xs />
+              <TagChip
+                key={t}
+                tag={t}
+                xs
+                active={null}
+                onClick={null}
+                onMouseEnter={null}
+                onMouseLeave={null}
+              />
             ))}
             {tile.tags.length > 2 && (
               <span
@@ -579,7 +578,15 @@ export function BentoTile({
                 }}
               >
                 {tile.tags.map((t) => (
-                  <TagChip key={t} tag={t} xs />
+                  <TagChip
+                    key={t}
+                    tag={t}
+                    xs
+                    active={null}
+                    onClick={null}
+                    onMouseEnter={null}
+                    onMouseLeave={null}
+                  />
                 ))}
                 {tile.pinned && (
                   <span
