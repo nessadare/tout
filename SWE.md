@@ -349,8 +349,8 @@ const useToutStore = create(
       },
       // More actions...
     }),
-    { name: "tout-store" }, // Persists to localStorage
-  ),
+    { name: "tout-store" } // Persists to localStorage
+  )
 );
 ```
 
@@ -877,7 +877,7 @@ export const BentoTile = memo(
   (prevProps, nextProps) => {
     // Custom comparison for deep equality
     return deepEqual(prevProps.tile, nextProps.tile);
-  },
+  }
 );
 ```
 
@@ -999,6 +999,29 @@ describe("User creates and filters tiles", () => {
 | -------- | ------- | --------------- |
 | ESLint   | -       | Code quality    |
 | Prettier | -       | Code formatting |
+
+---
+
+## Recent Changes & Updates
+
+### Navbar UI Improvements
+
+- **Logo**: 30px → 38px, border-radius 9px → 10px
+- **Header padding**: "10px 24px" → "16px 32px"
+- **Title font size**: 13px → 15px
+- **Tag chips**: Now set `xs={false}` for consistent larger display
+
+### Core Features Implemented
+
+- **AI-Powered Suggestions**: Ghost items in Task, Note, and Resource widgets with accept/reject workflow
+- **Tag-Based Filtering**: Lens system filters tiles by tags; pinned tiles always visible
+- **Six Widget Types**: Task, Resource, Note, Calendar, MediaGrid (all fully functional)
+- **Professional Modals**: Command Palette (⌘K), FAB Toolbox, Sandbox Drawer (⌘Shift+S), Expanded Overlay, Placement Banner
+- **Drag-and-Drop System**: Context-based dragging for widgets and sandbox items with hot tile feedback
+- **Responsive Masonry Layout**: Auto-packing algorithm with collapsed sidebar for filtered tiles
+- **Keyboard Navigation**: Global shortcuts (⌘K, ⌘Shift+S, Escape) for quick access
+- **Persistent State**: Zustand store with localStorage ready for backend integration
+- **Animations**: Framer Motion throughout (tiles, modals, widget entry, drag feedback)
 
 ---
 

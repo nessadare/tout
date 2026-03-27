@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo, useRef } from "react";
+import { useState, useCallback, useMemo, useRef, act } from "react";
 
 import { useDrag } from "@contexts/DragContext";
 import { useGridLayout } from "@hooks/useGridLayout";
@@ -185,13 +185,14 @@ export function AppInner() {
       e.preventDefault();
       const wt = e.dataTransfer.getData("widget-type");
       if (wt) {
-          const reg = WIDGET_REGISTRY[wt];
-          createTile({ title: `New ${reg.label}`, baseWidget: wt, tags: [] });
+        const reg = WIDGET_REGISTRY[wt];
+          createTile({ title: `New ${reg.label}`, baseWidget: wt, tags: activeLens });
         }
         endDrag();
       
     },
-    [createTile, endDrag]
+    // dependencies allow us to use the latest values of createTile, endDrag, and activeLens without causing unnecessary re-renders
+    [createTile, endDrag, activeLens]
   );
 
   const handleSandboxItemDropped = useCallback((itemId) => {

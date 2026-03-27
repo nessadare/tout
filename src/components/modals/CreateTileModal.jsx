@@ -171,17 +171,20 @@ export function CreateTileModal({ open, onClose, onCreate }) {
                   Tags
                 </p>
                 <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
-                  {ALL_TAGS.map((t) => (
+                  {ALL_TAGS.map((tag) => (
                     <TagChip
-                      key={t}
-                      tag={t}
+                      key={tag}
+                      tag={tag}
                       xs
-                      active={selTags.includes(t)}
+                      active={selTags.includes(tag)}
                       onClick={() =>
+                        // if tag is already selected, remove it. Otherwise, add it to the selection.
                         setSel((p) =>
-                          p.includes(t) ? p.filter((x) => x !== t) : [...p, t],
+                          p.includes(tag) ? p.filter((x) => x !== tag) : [...p, tag],
                         )
                       }
+                      onMouseEnter={null}
+                      onMouseLeave={null}
                     />
                   ))}
                 </div>

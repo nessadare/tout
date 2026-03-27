@@ -39,7 +39,7 @@ export function BentoTile({
             next.delete(newest.id);
             return next;
           }),
-        600,
+        600
       );
       prevWidgetCount.current = tile.widgets.length;
       return () => clearTimeout(t);
@@ -76,7 +76,7 @@ export function BentoTile({
         widgets: tile.widgets.map((w) => (w.id === wid ? updated : w)),
       });
     },
-    [tile, onUpdateTile],
+    [tile, onUpdateTile]
   );
 
   const handleDragOver = useCallback(
@@ -89,7 +89,7 @@ export function BentoTile({
         setHotTileId(tile.id);
       }
     },
-    [tile.id, hotTileId, setHotTileId],
+    [tile.id, hotTileId, setHotTileId]
   );
 
   const handleDragLeave = useCallback(
@@ -109,7 +109,7 @@ export function BentoTile({
         setHotTileId(null);
       }
     },
-    [tile.id, setHotTileId],
+    [tile.id, setHotTileId]
   );
 
   const handleDrop = useCallback(
@@ -193,7 +193,7 @@ export function BentoTile({
                           ],
                         },
                       }
-                    : w,
+                    : w
                 ),
               };
             } else {
@@ -244,7 +244,7 @@ export function BentoTile({
                           ],
                         },
                       }
-                    : w,
+                    : w
                 ),
               };
             } else {
@@ -302,7 +302,7 @@ export function BentoTile({
       onSandboxItemDropped,
       isAddTile,
       onExpand,
-    ],
+    ]
   );
 
   return (
@@ -373,7 +373,6 @@ export function BentoTile({
               transition: "color 0.2s",
             }}
           >
-            <span style={{ fontSize: 32, opacity: 0.4 }}>+</span>
             <div
               style={{
                 fontFamily: "monospace",
@@ -383,7 +382,7 @@ export function BentoTile({
                 whiteSpace: "nowrap",
               }}
             >
-              NEW TILE
+              + NEW TILE
             </div>
           </div>
         ) : (
@@ -400,8 +399,7 @@ export function BentoTile({
               color: addTileHovered ? T.secondary : T.muted,
               gap: 10,
               transition: "color 0.2s",
-              }}
-              
+            }}
           >
             <span style={{ fontSize: 32, opacity: 0.4 }}>+</span>
             <div style={{ textAlign: "center" }}>
@@ -430,12 +428,14 @@ export function BentoTile({
         )
       ) : collapsed ? (
         <div
+          onClick={() => onExpand(tile.id)}
           style={{
             display: "flex",
             alignItems: "center",
             gap: 8,
             height: "100%",
             overflow: "hidden",
+            transition: "color 0.2s",
           }}
         >
           <span style={{ fontSize: 12, flexShrink: 0 }}>{tile.emoji}</span>
@@ -476,7 +476,12 @@ export function BentoTile({
             ))}
             {tile.tags.length > 2 && (
               <span
-                style={{ fontSize: 8, color: T.muted, fontFamily: "monospace" }}
+                style={{
+                  fontSize: 8,
+                  color: T.muted,
+                  fontFamily: "monospace",
+                  alignSelf: "center",
+                }}
               >
                 +{tile.tags.length - 2}
               </span>
@@ -497,6 +502,7 @@ export function BentoTile({
           )}
         </div>
       ) : (
+        // Full layout when expanded
         <>
           <div
             style={{
@@ -674,6 +680,7 @@ export function BentoTile({
                     >
                       <WidgetBadge type={widget.type} />
                       {tile.widgets.length > 1 && idx > 0 && (
+                        // Separator line between widgets
                         <div
                           style={{ height: 1, flex: 1, background: T.hairline }}
                         />
