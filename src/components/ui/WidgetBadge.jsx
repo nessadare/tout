@@ -1,6 +1,6 @@
 import { WIDGET_REGISTRY } from "@constants";
 
-export function WidgetBadge({ type }) {
+export function WidgetBadge({ type, title }) {
   const w = WIDGET_REGISTRY[type];
   if (!w) return null;
 
@@ -22,7 +22,7 @@ export function WidgetBadge({ type }) {
         cursor: "default",
       }}
     >
-      {w.icon} {w.label}
+      {title ? `${w.icon} ${title}` : `${w.icon} ${w.label}`}
     </span>
   );
 }

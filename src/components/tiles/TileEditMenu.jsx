@@ -409,6 +409,9 @@ export function TileEditMenu({ tile, onClose, onUpdate, onDelete }) {
                     : [...current, tag];
                   onUpdate?.({ ...tile, tags: next });
                 }}
+                onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.8")}
+                onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
+                collapsed={null}
               />
             );
           })}
@@ -472,6 +475,19 @@ export function TileEditMenu({ tile, onClose, onUpdate, onDelete }) {
         onConfirm={handleDeleteConfirm}
         onCancel={() => setShowDeleteConfirm(false)}
       />
+      <p
+        style={{
+          fontSize: 9,
+          color: T.muted,
+          fontFamily: "monospace",
+          letterSpacing: "0.08em",
+          textAlign: "center",
+          fontStyle: "italic",
+          marginBottom: 0,
+        }}
+      >
+        Changes saved automatically.
+      </p>
     </motion.div>
   );
 }

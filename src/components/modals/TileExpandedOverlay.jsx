@@ -351,7 +351,7 @@ export function TileExpandedOverlay({
                     marginBottom: 12,
                   }}
                 >
-                  <WidgetBadge type={widget.type} />
+                  <WidgetBadge type={widget.type} title={null} />
                   {/* Editable Title with Pencil Icon */}
                   <div
                     style={{

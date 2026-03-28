@@ -107,7 +107,7 @@ export function Navbar({ activeLens, setLens, setCmdOpen, setSandboxOpen, sandbo
           <TagChip
             key={tag}
             tag={tag}
-            xs={false} // CHANGED from xs (default was undefined, now explicitly false for larger size)
+            xs={false}
             active={activeLens.includes(tag)}
             onClick={() =>
               setLens((p) =>

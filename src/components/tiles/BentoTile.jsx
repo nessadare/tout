@@ -78,9 +78,8 @@ export function BentoTile({
       ? `${tile.color}05`
       : collapsed && collapsedHovered
         ? `${tile.color}05`
-          : T.surface;
-  
-  
+        : T.surface;
+
   const updateWidget = useCallback(
     (wid, updated) => {
       onUpdateTile({
@@ -363,7 +362,7 @@ export function BentoTile({
         cursor: isAddTile || collapsed ? "pointer" : "default",
       }}
     >
-      {/*add modified ripple effect when widget drops on collapsed tile*/}
+      {/* add modified ripple effect when widget drops on collapsed tile*/}
       {ripple && !isAddTile ? (
         collapsed ? (
           <motion.div
@@ -701,6 +700,7 @@ export function BentoTile({
               minHeight: 0,
             }}
           >
+            {/* change generic widget type name to custom name if exists */}
             {isBlank ? (
               <BlankShell isHot={isHot && isDragging} />
             ) : (
@@ -726,7 +726,7 @@ export function BentoTile({
                         marginBottom: 7,
                       }}
                     >
-                      <WidgetBadge type={widget.type} />
+                      <WidgetBadge type={widget.type} title={widget.title} />
                       {tile.widgets.length > 1 && idx > 0 && (
                         // Separator line between widgets
                         <div

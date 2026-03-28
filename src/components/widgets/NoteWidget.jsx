@@ -6,7 +6,7 @@ export function NoteWidget({ widget, onUpdate }) {
   const [editing, setEditing] = useState(false);
   const [content, setContent] = useState(widget.data.content || "");
   const ghosts = (widget.ghosts || []).filter((g) => g.status === "proposed");
-  const taRef = useRef();
+  const taRef = useRef(null);
 
   useEffect(() => {
     if (editing) taRef.current?.focus();
