@@ -116,6 +116,7 @@ export function Navbar({ activeLens, setLens, setCmdOpen, setSandboxOpen, sandbo
             }
             onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.8")}
             onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
+            collapsed={null}
           />
         ))}
       </div>

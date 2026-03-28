@@ -49,26 +49,38 @@ export function BentoTile({
 
   const [ripple, setRipple] = useState(false);
   const [addTileHovered, setAddTileHovered] = useState(false);
+  const [collapsedHovered, setCollapsedHovered] = useState(false);
 
   // Placement mode: fade non-hot tiles to 30%
   const opacity = isDragging ? (isHot ? 1 : 0.3) : 1;
 
-  // Hot tile gets blue glow; add tile gets hover effect
+  // Dynamic shadow and border for hot and add states
   const boxShadow =
     isAddTile && addTileHovered
       ? `0 0 0 1px ${tile.color}60, 0 0 12px ${tile.color}40`
-      : isHot && isDragging
-        ? `0 0 0 2px ${tile.color}, 0 0 24px ${tile.color}40`
-        : "none";
+      : collapsed && collapsedHovered
+        ? `0 0 0 1px ${tile.color}60, 0 0 12px ${tile.color}40`
+        : isHot && isDragging
+          ? `0 0 0 2px ${tile.color}, 0 0 24px ${tile.color}40`
+          : "none";
+
   const borderColor =
     isAddTile && addTileHovered
       ? tile.color
-      : isHot && isDragging
+      : collapsed && collapsedHovered
         ? tile.color
-        : T.hairline;
-  const tileBackground =
-    isAddTile && addTileHovered ? `${tile.color}05` : T.surface;
+        : isHot && isDragging
+          ? tile.color
+          : T.hairline;
 
+  const tileBackground =
+    isAddTile && addTileHovered
+      ? `${tile.color}05`
+      : collapsed && collapsedHovered
+        ? `${tile.color}05`
+          : T.surface;
+  
+  
   const updateWidget = useCallback(
     (wid, updated) => {
       onUpdateTile({
@@ -310,8 +322,20 @@ export function BentoTile({
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={isAddTile ? undefined : handleDrop}
-      onMouseEnter={isAddTile ? () => setAddTileHovered(true) : undefined}
-      onMouseLeave={isAddTile ? () => setAddTileHovered(false) : undefined}
+      onMouseEnter={
+        isAddTile
+          ? () => setAddTileHovered(true)
+          : collapsed
+            ? () => setCollapsedHovered(true)
+            : undefined
+      }
+      onMouseLeave={
+        isAddTile
+          ? () => setAddTileHovered(false)
+          : collapsed
+            ? () => setCollapsedHovered(false)
+            : undefined
+      }
       initial={false}
       animate={{
         left: rect.left,
@@ -331,12 +355,12 @@ export function BentoTile({
         background: tileBackground,
         border: `1px solid ${borderColor}`,
         borderRadius: 14,
-        boxShadow,
+        boxShadow, // dynamic shadow for hot/add states
         padding: collapsed && !isAddTile ? "10px 16px" : "14px 16px",
         display: "flex",
         flexDirection: "column",
         overflow: "hidden",
-        cursor: isAddTile ? "pointer" : "default",
+        cursor: isAddTile || collapsed ? "pointer" : "default",
       }}
     >
       {ripple && !isAddTile && (
@@ -426,7 +450,7 @@ export function BentoTile({
             </div>
           </div>
         )
-      ) : collapsed ? (
+      ) : collapsed ? ( // compact layout when collapsed
         <div
           onClick={() => onExpand(tile.id)}
           style={{
@@ -472,6 +496,7 @@ export function BentoTile({
                 onClick={null}
                 onMouseEnter={null}
                 onMouseLeave={null}
+                collapsed={collapsed}
               />
             ))}
             {tile.tags.length > 2 && (
@@ -592,6 +617,7 @@ export function BentoTile({
                     onClick={null}
                     onMouseEnter={null}
                     onMouseLeave={null}
+                    collapsed={collapsed}
                   />
                 ))}
                 {tile.pinned && (

@@ -258,6 +258,7 @@ export function AppInner() {
               xs
               onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.8")}
               onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
+              collapsed={null}
             />
           ))}
           <span style={{ fontSize: 9, color: T.muted, marginLeft: 4 }}>
@@ -339,19 +340,23 @@ export function AppInner() {
               onDragLeave={isAddTile ? (e) => e.preventDefault() : undefined}
               onDrop={isAddTile ? handleGridDrop : undefined}
             >
-            <BentoTile
-              tile={tile}
-              rect={rect}
-              onUpdateTile={tile.id === "__add_tile__" ? undefined : updateTile}
-              onGapFill={tile.id === "__add_tile__" ? undefined : handleGapFill}
-              isGapFilling={gapFillId === tile.id}
-              onExpand={
-                tile.id === "__add_tile__"
-                  ? () => setCreateOpen(true)
-                  : setExpandedId
-              }
-              onSandboxItemDropped={handleSandboxItemDropped}
-            />
+              <BentoTile
+                tile={tile}
+                rect={rect}
+                onUpdateTile={
+                  tile.id === "__add_tile__" ? undefined : updateTile
+                }
+                onGapFill={
+                  tile.id === "__add_tile__" ? undefined : handleGapFill
+                }
+                isGapFilling={gapFillId === tile.id}
+                onExpand={
+                  tile.id === "__add_tile__"
+                    ? () => setCreateOpen(true)
+                    : setExpandedId
+                }
+                onSandboxItemDropped={handleSandboxItemDropped}
+              />
             </div>
           );
         })}
