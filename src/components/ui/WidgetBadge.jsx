@@ -19,6 +19,7 @@ export function WidgetBadge({ type }) {
         background: `${w.color}14`,
         color: w.color,
         border: `1px solid ${w.color}28`,
+        cursor: "default",
       }}
     >
       {w.icon} {w.label}

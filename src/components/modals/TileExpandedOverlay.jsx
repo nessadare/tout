@@ -155,13 +155,23 @@ export function TileExpandedOverlay({
                 color: T.primary,
                 fontFamily: "'Syne',sans-serif",
                 letterSpacing: "-0.01em",
+                cursor: "default",
               }}
             >
               {tile.title}
             </h2>
             <div style={{ display: "flex", gap: 5, marginTop: 5 }}>
               {tile.tags.map((t) => (
-                <TagChip key={t} tag={t} xs active={null} onClick={null} onMouseEnter={null} onMouseLeave={null} />
+                <TagChip
+                  key={t}
+                  tag={t}
+                  xs
+                  active={null}
+                  onClick={null}
+                  onMouseEnter={null}
+                  onMouseLeave={null}
+                  collapsed={null}
+                />
               ))}
             </div>
           </div>
@@ -187,6 +197,12 @@ export function TileExpandedOverlay({
                 alignItems: "center",
                 gap: 6,
               }}
+              onMouseEnter={(e) =>
+                (e.currentTarget.style.background = T.overlay)
+              }
+              onMouseLeave={(e) =>
+                (e.currentTarget.style.background = T.raised)
+              }
             >
               <span style={{ fontSize: 12 }}>✎</span>
               <span>Edit</span>
@@ -214,6 +230,12 @@ export function TileExpandedOverlay({
                 outline: "none",
                 transition: "background 0.15s, border-color 0.15s",
               }}
+              onMouseEnter={(e) =>
+                (e.currentTarget.style.background = T.overlay)
+              }
+              onMouseLeave={(e) =>
+                (e.currentTarget.style.background = T.raised)
+              }
             >
               {tile.pinned ? "◆" : "◇"}
             </button>

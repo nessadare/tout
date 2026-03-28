@@ -61,6 +61,31 @@ export function TileEditMenu({ tile, onClose, onUpdate, onDelete }) {
         zIndex: 100,
       }}
     >
+      {/* add exit button */}
+      <button
+        onClick={onClose}
+        style={{
+          position: "absolute",
+          top: 8,
+          right: 8,
+          background: T.raised,
+          border: `1px solid ${T.subtle}`,
+          borderRadius: 6,
+          padding: "4px 8px",
+          color: T.primary,
+          fontSize: 11,
+          cursor: "pointer",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          fontFamily: "monospace",
+          letterSpacing: "0.08em",
+        }}
+        onMouseEnter={(e) => (e.currentTarget.style.background = T.overlay)}
+        onMouseLeave={(e) => (e.currentTarget.style.background = T.raised)}
+      >
+        ✕
+      </button>
       {/* Title Edit */}
       <div style={{ marginBottom: 12 }}>
         <label
@@ -319,31 +344,31 @@ export function TileEditMenu({ tile, onClose, onUpdate, onDelete }) {
                 overflow: "hidden",
               }}
             >
-                                              {Object.entries(TILE_SIZES).map(([key, size]) => (
-                                                <button
-                                                  key={key}
-                                                  onClick={() => {
-                                                    onUpdate?.({ ...tile, w: size.w, h: size.h });
-                                                    setShowSizePicker(false);
-                                                  }}
-                                                  style={{
-                                                    padding: "6px 8px",
-                                                    background:
-                                                      tile.w === size.w && tile.h === size.h
-                                                        ? T.gold20
-                                                        : T.raised,
-                                                    border: `1px solid ${tile.w === size.w && tile.h === size.h ? T.gold : T.subtle}`,
-                                                    borderRadius: 6,
-                                                    color: T.primary,
-                                                    fontSize: 10,
-                                                    cursor: "pointer",
-                                                    textAlign: "left",
-                                                    fontFamily: "monospace",
-                                                  }}
-                                                >
-                                                  {size.label}
-                                                </button>
-                                              ))}
+              {Object.entries(TILE_SIZES).map(([key, size]) => (
+                <button
+                  key={key}
+                  onClick={() => {
+                    onUpdate?.({ ...tile, w: size.w, h: size.h });
+                    setShowSizePicker(false);
+                  }}
+                  style={{
+                    padding: "6px 8px",
+                    background:
+                      tile.w === size.w && tile.h === size.h
+                        ? T.gold20
+                        : T.raised,
+                    border: `1px solid ${tile.w === size.w && tile.h === size.h ? T.gold : T.subtle}`,
+                    borderRadius: 6,
+                    color: T.primary,
+                    fontSize: 10,
+                    cursor: "pointer",
+                    textAlign: "left",
+                    fontFamily: "monospace",
+                  }}
+                >
+                  {size.label}
+                </button>
+              ))}
             </motion.div>
           )}
         </AnimatePresence>
