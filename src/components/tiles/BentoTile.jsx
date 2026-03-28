@@ -363,22 +363,38 @@ export function BentoTile({
         cursor: isAddTile || collapsed ? "pointer" : "default",
       }}
     >
-      {ripple && !isAddTile && (
-        <motion.div
-          initial={{ opacity: 1, scale: 0.7 }}
-          animate={{ opacity: 0, scale: 1.2 }}
-          transition={{ duration: 0.5 }}
-          style={{
-            position: "absolute",
-            inset: 0,
-            borderRadius: 14,
-            pointerEvents: "auto", // ensure drops are received
-            background: `radial-gradient(circle at center, ${T.focus}20 0%, transparent 70%)`,
-            backgroundSize: "200% 200%",
-          }}
-        />
-      )}
-
+      {/*add modified ripple effect when widget drops on collapsed tile*/}
+      {ripple && !isAddTile ? (
+        collapsed ? (
+          <motion.div
+            initial={{ opacity: 1, scale: 0.7 }}
+            animate={{ opacity: 0, scale: 1.0 }}
+            transition={{ duration: 0.5 }}
+            style={{
+              position: "absolute",
+              inset: 0,
+              borderRadius: 10,
+              pointerEvents: "auto", // ensure drops are received
+              background: `radial-gradient(circle at center, ${T.focus}20 0%, transparent 70%)`,
+              backgroundSize: "80% 80%",
+            }}
+          />
+        ) : (
+          <motion.div
+            initial={{ opacity: 1, scale: 0.7 }}
+            animate={{ opacity: 0, scale: 1.2 }}
+            transition={{ duration: 0.5 }}
+            style={{
+              position: "absolute",
+              inset: 0,
+              borderRadius: 14,
+              pointerEvents: "auto", // ensure drops are received
+              background: `radial-gradient(circle at center, ${T.focus}20 0%, transparent 70%)`,
+              backgroundSize: "200% 200%",
+            }}
+          />
+        )
+      ) : null}
       {/* Special rendering for the "+" New Tile tile */}
       {isAddTile ? (
         collapsed ? (
@@ -527,7 +543,7 @@ export function BentoTile({
           )}
         </div>
       ) : (
-        // Full layout when expanded
+        // Full layout when not collapsed
         <>
           <div
             style={{
@@ -582,6 +598,7 @@ export function BentoTile({
                   display: "flex",
                   alignItems: "center",
                   gap: 5,
+                  width: "100%",
                 }}
               >
                 <h3
@@ -592,6 +609,11 @@ export function BentoTile({
                     color: T.primary,
                     fontFamily: "'Syne','JetBrains Mono',monospace",
                     letterSpacing: "0.04em",
+                    textAlign: "left",
+                    // Truncate title if too long
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
                   }}
                 >
                   {tile.title}
