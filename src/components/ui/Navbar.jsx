@@ -1,10 +1,138 @@
-
-import { T } from "@constants";
-import { ALL_TAGS } from "@constants";
+import { useState, useRef } from "react";
+import { T, ALL_TAGS } from "@constants";
 import { focusProps } from "@utils/helpers";
 import { TagChip } from "./TagChip";
 
-export function Navbar({ activeLens, setLens, setCmdOpen, setSandboxOpen, sandbox }) {
+export function Navbar({
+  activeLens,
+  setLens,
+  setCmdOpen,
+  setSandboxOpen,
+  sandbox,
+}) {
+  // Build mutable lenses from ALL_TAGS + "Everything"
+  const initialLenses = [
+    {
+      id: "everything",
+      name: "Everything",
+      deletable: false,
+      renameable: false,
+    },
+    ...ALL_TAGS.map((tag, idx) => ({
+      id: `tag-${idx}`,
+      name: tag,
+      deletable: true,
+      renameable: true,
+    })),
+  ];
+  const [lenses, setLenses] = useState(initialLenses);
+  const [isEditingLenses, setIsEditingLenses] = useState(false);
+  const [renamingId, setRenamingId] = useState(null);
+  const [renameValue, setRenameValue] = useState("");
+  const dragSourceRef = useRef(null);
+
+  const handleEditToggle = () => {
+    setIsEditingLenses((v) => !v);
+    setRenamingId(null);
+  };
+
+  const handleStartRename = (lens) => {
+    if (!lens.renameable) return;
+    setRenamingId(lens.id);
+    setRenameValue(lens.name);
+  };
+
+  const handleConfirmRename = (newName) => {
+    if (!renamingId) return;
+    const oldLens = lenses.find((l) => l.id === renamingId);
+    if (!oldLens) return;
+    const trimmed = newName.trim();
+    if (!trimmed) {
+      setRenamingId(null);
+      return;
+    }
+    setLenses((prev) =>
+      prev.map((l) => (l.id === renamingId ? { ...l, name: trimmed } : l))
+    );
+    if (activeLens.includes(oldLens.name)) {
+      setLens(activeLens.map((n) => (n === oldLens.name ? trimmed : n)));
+    }
+    setRenamingId(null);
+  };
+
+  const handleDeleteLens = (lens) => {
+    if (!lens.deletable) return;
+    setLenses((prev) => prev.filter((l) => l.id !== lens.id));
+    if (activeLens.includes(lens.name)) {
+      setLens(activeLens.filter((n) => n !== lens.name));
+    }
+  };
+
+  const handleReorder = (fromIdx, toIdx) => {
+    if (fromIdx === toIdx) return;
+    setLenses((prev) => {
+      const next = [...prev];
+      const [moved] = next.splice(fromIdx, 1);
+      next.splice(toIdx, 0, moved);
+      return next;
+    });
+  };
+
+  const handleDragStart = (e, idx, lens) => {
+    if (!lens.deletable) return;
+    dragSourceRef.current = idx;
+    e.dataTransfer.setData("fromIdx", idx);
+    e.dataTransfer.effectAllowed = "move";
+    // Custom drag image for visual feedback
+    const dragImage = document.createElement("div");
+    dragImage.textContent = lens.name;
+    dragImage.style.padding = "4px 12px";
+    dragImage.style.background = T.gold;
+    dragImage.style.color = T.void;
+    dragImage.style.borderRadius = "999px";
+    dragImage.style.fontSize = "10px";
+    dragImage.style.fontFamily = "monospace";
+    dragImage.style.fontWeight = "bold";
+    document.body.appendChild(dragImage);
+    e.dataTransfer.setDragImage(dragImage, 0, 0);
+    setTimeout(() => document.body.removeChild(dragImage), 0);
+    // visual indicator on the dragged element
+    e.currentTarget.style.opacity = "0.4";
+  };
+
+  const handleDragEnd = (e) => {
+    e.currentTarget.style.opacity = "";
+    dragSourceRef.current = null;
+  };
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+  };
+
+  const handleDrop = (e, targetIdx) => {
+    e.preventDefault();
+    const fromIdx = parseInt(e.dataTransfer.getData("fromIdx"));
+    if (!isNaN(fromIdx) && fromIdx !== targetIdx) {
+      handleReorder(fromIdx, targetIdx);
+    }
+    // reset any remaining opacity
+    document.querySelectorAll('[draggable="true"]').forEach((el) => {
+      el.style.opacity = "";
+    });
+  };
+
+  const handleLensClick = (lens) => {
+    if (isEditingLenses) return;
+    if (lens.name === "Everything") {
+      setLens([]);
+    } else {
+      setLens((prev) =>
+        prev.includes(lens.name)
+          ? prev.filter((t) => t !== lens.name)
+          : [...prev, lens.name]
+      );
+    }
+  };
 
   return (
     <header
@@ -16,12 +144,13 @@ export function Navbar({ activeLens, setLens, setCmdOpen, setSandboxOpen, sandbo
         backdropFilter: "blur(20px)",
         WebkitBackdropFilter: "blur(20px)",
         borderBottom: `1px solid ${T.hairline}`,
-        padding: "16px 32px", // CHANGED from "10px 24px"
+        padding: "16px 32px",
         display: "flex",
         alignItems: "center",
-        gap: 20, // CHANGED from 16
+        gap: 20,
       }}
     >
+      {/* Logo (unchanged) */}
       <div
         style={{
           display: "flex",
@@ -30,17 +159,16 @@ export function Navbar({ activeLens, setLens, setCmdOpen, setSandboxOpen, sandbo
           flexShrink: 0,
         }}
       >
-        {" "}
         <div
           style={{
-            width: 38, // CHANGED from 30
-            height: 38, // CHANGED from 30
-            borderRadius: 10, // CHANGED from 9
+            width: 38,
+            height: 38,
+            borderRadius: 10,
             background: `linear-gradient(135deg,${T.gold},${T.violet})`,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            fontSize: 18, // CHANGED from 15
+            fontSize: 18,
             fontWeight: 900,
             color: T.void,
             fontFamily: "'Syne',sans-serif",
@@ -51,7 +179,7 @@ export function Navbar({ activeLens, setLens, setCmdOpen, setSandboxOpen, sandbo
         <div>
           <div
             style={{
-              fontSize: 15, // CHANGED from 13
+              fontSize: 15,
               fontWeight: 900,
               letterSpacing: "0.15em",
               color: T.primary,
@@ -62,7 +190,7 @@ export function Navbar({ activeLens, setLens, setCmdOpen, setSandboxOpen, sandbo
           </div>
           <div
             style={{
-              fontSize: 8.5, // CHANGED from 7.5
+              fontSize: 8.5,
               color: T.muted,
               letterSpacing: "0.08em",
               marginTop: -1,
@@ -73,55 +201,82 @@ export function Navbar({ activeLens, setLens, setCmdOpen, setSandboxOpen, sandbo
           </div>
         </div>
       </div>
+
+      {/* Lenses area */}
       <div
         style={{
           display: "flex",
-          gap: 6, // CHANGED from 5
+          gap: 6,
           flex: 1,
           flexWrap: "wrap",
-          padding: "0 16px", // CHANGED from "0 12px"
+          padding: "0 16px",
           alignItems: "center",
         }}
       >
+        {lenses.map((lens, idx) => {
+          const isActive =
+            lens.name === "Everything"
+              ? activeLens.length === 0
+              : activeLens.includes(lens.name);
+          const isRenaming = renamingId === lens.id;
+          const draggable = isEditingLenses && lens.deletable;
+
+          return (
+            <div
+              key={lens.id}
+              draggable={draggable}
+              onDragStart={(e) => draggable && handleDragStart(e, idx, lens)}
+              onDragEnd={handleDragEnd}
+              onDragOver={handleDragOver}
+              onDrop={(e) => draggable && handleDrop(e, idx)}
+            >
+              <TagChip
+                tag={lens.name}
+                active={isActive}
+                onClick={() => handleLensClick(lens)}
+                xs={false}
+                isEditing={isEditingLenses}
+                isRenaming={isRenaming}
+                renameValue={renameValue}
+                onRenameChange={setRenameValue}
+                onRenameConfirm={handleConfirmRename}
+                onRenameCancel={() => setRenamingId(null)}
+                onDelete={
+                  lens.deletable ? () => handleDeleteLens(lens) : undefined
+                }
+                dragHandle={isEditingLenses && lens.deletable}
+                onDoubleClick={
+                  isEditingLenses ? () => handleStartRename(lens) : undefined
+                } // ← conditional
+                onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.8")}
+                onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
+              />
+            </div>
+          );
+        })}
+
+        {/* Edit toggle button */}
         <button
-          onClick={() => setLens([])}
-          {...focusProps}
+          onClick={handleEditToggle}
           style={{
-            padding: "4px 13px",
-            borderRadius: 999,
-            fontSize: 10.5,
-            fontFamily: "monospace",
-            fontWeight: 800,
-            letterSpacing: "0.05em",
-            background: activeLens.length === 0 ? T.gold : T.subtle,
-            color: activeLens.length === 0 ? T.void : T.secondary,
+            fontSize: 11,
+            color: isEditingLenses ? T.gold : T.muted,
+            opacity: isEditingLenses ? 1 : 0.6,
+            background: "none",
             border: "none",
             cursor: "pointer",
-            outline: "none",
-            transition: "background 0.15s, color 0.15s",
+            fontFamily: "monospace",
+            padding: "4px 8px",
           }}
+          onMouseEnter={(e) => (e.currentTarget.style.color = T.gold)}
+          onMouseLeave={(e) => (e.currentTarget.style.color = isEditingLenses ? T.gold : T.muted)}
         >
-          Everything
+          {isEditingLenses ? "✓ Done" : "✎"}
         </button>
-        {ALL_TAGS.map((tag) => (
-          <TagChip
-            key={tag}
-            tag={tag}
-            xs={false}
-            active={activeLens.includes(tag)}
-            onClick={() =>
-              setLens((p) =>
-                p.includes(tag) ? p.filter((t) => t !== tag) : [...p, tag]
-              )
-            }
-            onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.8")}
-            onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
-            collapsed={null}
-          />
-        ))}
       </div>
+
+      {/* Right buttons (unchanged) */}
       <div style={{ display: "flex", gap: 10, flexShrink: 0 }}>
-        {" "}
         <button
           onClick={() => setCmdOpen(true)}
           {...focusProps}
@@ -137,16 +292,6 @@ export function Navbar({ activeLens, setLens, setCmdOpen, setSandboxOpen, sandbo
             outline: "none",
             transition: "border-color 0.15s",
           }}
-          onFocus={(e) => {
-            e.currentTarget.style.borderColor = T.focus;
-            e.currentTarget.style.boxShadow = T.focusRing;
-          }}
-          onBlur={(e) => {
-            e.currentTarget.style.borderColor = T.subtle;
-            e.currentTarget.style.boxShadow = "none";
-          }}
-          onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.8")}
-          onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
         >
           ⌘K
         </button>
@@ -170,8 +315,6 @@ export function Navbar({ activeLens, setLens, setCmdOpen, setSandboxOpen, sandbo
             outline: "none",
             transition: "background 0.15s",
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.background = T.gold20)}
-          onMouseLeave={(e) => (e.currentTarget.style.background = T.gold10)}
         >
           ◈ SANDBOX
           {sandbox.length > 0 && (
@@ -180,8 +323,8 @@ export function Navbar({ activeLens, setLens, setCmdOpen, setSandboxOpen, sandbo
                 background: T.gold,
                 color: T.void,
                 borderRadius: 999,
-                padding: "2px 7px", // CHANGED from "1px 6px"
-                fontSize: 9.5, // CHANGED from 8.5
+                padding: "2px 7px",
+                fontSize: 9.5,
                 fontWeight: 900,
               }}
             >

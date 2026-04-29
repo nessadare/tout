@@ -63,7 +63,6 @@ export function SandboxDrawer({
 
   return (
     <>
-      {/* REMOVED: Dark backdrop that was blocking view */}
 
       {/* Drawer */}
       <div
@@ -81,7 +80,7 @@ export function SandboxDrawer({
           transform: open ? "translateX(0)" : "translateX(100%)",
           transition: "transform 0.3s cubic-bezier(0.4,0,0.2,1)",
           willChange: "transform",
-          boxShadow: "-24px 0 80px rgba(0,0,0,0.7)",
+          boxShadow: "-24px 0 10px rgba(0,0,0,0.2)",
           pointerEvents: open ? "auto" : "none", // Allow interaction when open
         }}
       >

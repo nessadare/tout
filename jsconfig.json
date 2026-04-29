@@ -1,20 +1,19 @@
 {
   "compilerOptions": {
-    "checkJs": true,
+    "checkJs": false,
     "jsx": "react-jsx",
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"],
-      "@components/*": ["src/components/*"],
-      "@tiles/*": ["src/components/tiles/*"],
-      "@widgets/*": ["src/components/widgets/*"],
-      "@modals/*": ["src/components/modals/*"],
-      "@ui/*": ["src/components/ui/*"],
-      "@hooks/*": ["src/hooks/*"],
-      "@contexts/*": ["src/contexts/*"],
-      "@utils/*": ["src/utils/*"],
-      "@constants": ["src/constants/index.js"], // why??
-      "@data/*": ["src/data/*"]
+      "@/*": ["./src/*"],
+      "@components/*": ["./src/components/*"],
+      "@tiles/*": ["./src/components/tiles/*"],
+      "@widgets/*": ["./src/components/widgets/*"],
+      "@modals/*": ["./src/components/modals/*"],
+      "@ui/*": ["./src/components/ui/*"],
+      "@hooks/*": ["./src/hooks/*"],
+      "@contexts/*": ["./src/contexts/*"],
+      "@utils/*": ["./src/utils/*"],
+      "@constants/*": ["./src/constants/*"],
+      "@data/*": ["./src/data/*"]
     }
   },
   "include": ["src"]
