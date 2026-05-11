@@ -29,6 +29,9 @@ export function Navbar({
   const [isEditingLenses, setIsEditingLenses] = useState(false);
   const [renamingId, setRenamingId] = useState(null);
   const [renameValue, setRenameValue] = useState("");
+  const [dragOverIndex, setDragOverIndex] = useState(null);
+  const [dropIndex, setDropIndex] = useState(null);
+  const [draggedId, setDraggedId] = useState(null);
   const dragSourceRef = useRef(null);
 
   const handleEditToggle = () => {
@@ -81,41 +84,56 @@ export function Navbar({
   const handleDragStart = (e, idx, lens) => {
     if (!lens.deletable) return;
     dragSourceRef.current = idx;
-    e.dataTransfer.setData("fromIdx", idx);
+    setDraggedId(lens.id);
+    e.dataTransfer.setData("text/plain", idx.toString());
     e.dataTransfer.effectAllowed = "move";
-    // Custom drag image for visual feedback
-    const dragImage = document.createElement("div");
-    dragImage.textContent = lens.name;
-    dragImage.style.padding = "4px 12px";
-    dragImage.style.background = T.gold;
-    dragImage.style.color = T.void;
-    dragImage.style.borderRadius = "999px";
-    dragImage.style.fontSize = "10px";
-    dragImage.style.fontFamily = "monospace";
-    dragImage.style.fontWeight = "bold";
-    document.body.appendChild(dragImage);
-    e.dataTransfer.setDragImage(dragImage, 0, 0);
-    setTimeout(() => document.body.removeChild(dragImage), 0);
-    // visual indicator on the dragged element
+
+    // Clone the chip for drag image
+    const chip = e.target.closest('[draggable="true"]');
+    if (chip) {
+      const clone = chip.cloneNode(true);
+      clone.style.position = "absolute";
+      clone.style.top = "-1000px";
+      // clone.style.background = T.gold;
+      clone.style.color = T.void;
+      // clone.style.border = `1px solid ${T.gold}`;
+      clone.style.width = `${chip.offsetWidth}px`;
+      document.body.appendChild(clone);
+      e.dataTransfer.setDragImage(clone, 10, 10);
+      setTimeout(() => document.body.removeChild(clone), 0);
+    }
+
     e.currentTarget.style.opacity = "0.4";
   };
 
   const handleDragEnd = (e) => {
     e.currentTarget.style.opacity = "";
+    setDraggedId(null);
     dragSourceRef.current = null;
+    document.querySelectorAll('[draggable="true"]').forEach((el) => {
+      el.style.opacity = "";
+      el.style.transform = "";
+    });
   };
 
-  const handleDragOver = (e) => {
+  const handleDragOver = (e, idx) => {
     e.preventDefault();
+    if (dragSourceRef.current !== null && dropIndex !== idx) {
+      setDropIndex(idx);
+    }
+  };
+
+  const handleDragLeave = () => {
+    setDropIndex(null);
   };
 
   const handleDrop = (e, targetIdx) => {
     e.preventDefault();
-    const fromIdx = parseInt(e.dataTransfer.getData("fromIdx"));
+    const fromIdx = parseInt(e.dataTransfer.getData("text/plain"));
     if (!isNaN(fromIdx) && fromIdx !== targetIdx) {
       handleReorder(fromIdx, targetIdx);
     }
-    // reset any remaining opacity
+    setDropIndex(null);
     document.querySelectorAll('[draggable="true"]').forEach((el) => {
       el.style.opacity = "";
     });
@@ -220,6 +238,14 @@ export function Navbar({
               : activeLens.includes(lens.name);
           const isRenaming = renamingId === lens.id;
           const draggable = isEditingLenses && lens.deletable;
+          const isDraggingThis = draggedId === lens.id;
+          const dragStyle = isDraggingThis
+            ? {
+                opacity: 0.5,
+                transform: "scale(0.94)",
+                transition: "all 0.1s ease",
+              }
+            : {};
 
           return (
             <div
@@ -227,9 +253,31 @@ export function Navbar({
               draggable={draggable}
               onDragStart={(e) => draggable && handleDragStart(e, idx, lens)}
               onDragEnd={handleDragEnd}
-              onDragOver={handleDragOver}
+              onDragOver={(e) => draggable && handleDragOver(e, idx)}
+              onDragLeave={handleDragLeave}
               onDrop={(e) => draggable && handleDrop(e, idx)}
+              style={{
+                position: "relative",
+                marginLeft: dropIndex === idx && dropIndex !== 0 ? "4px" : 0,
+              }}
             >
+              {/* Display a yellow insertion marker */}
+              {dropIndex === idx && (
+                <div
+                  style={{
+                    position: "absolute",
+                    left: -6,
+                    top: "50%",
+                    transform: "translateY(-50%)",
+                    width: 3,
+                    height: 20,
+                    background: T.gold,
+                    borderRadius: 2,
+                    boxShadow: `0 0 6px ${T.gold}`,
+                    pointerEvents: "none",
+                  }}
+                />
+              )}
               <TagChip
                 tag={lens.name}
                 active={isActive}
@@ -247,9 +295,11 @@ export function Navbar({
                 dragHandle={isEditingLenses && lens.deletable}
                 onDoubleClick={
                   isEditingLenses ? () => handleStartRename(lens) : undefined
-                } // ← conditional
+                }
                 onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.8")}
                 onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
+                // extra: apply a glowing yellow outline when dropIndex matches
+                styleOverride={dragStyle}
               />
             </div>
           );
@@ -269,9 +319,11 @@ export function Navbar({
             padding: "4px 8px",
           }}
           onMouseEnter={(e) => (e.currentTarget.style.color = T.gold)}
-          onMouseLeave={(e) => (e.currentTarget.style.color = isEditingLenses ? T.gold : T.muted)}
+          onMouseLeave={(e) =>
+            (e.currentTarget.style.color = isEditingLenses ? T.gold : T.muted)
+          }
         >
-          {isEditingLenses ? "✓ Done" : "✎"}
+          {isEditingLenses ? "Done" : "✎"}
         </button>
       </div>
 

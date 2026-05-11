@@ -18,6 +18,7 @@ export function TagChip({
   onDelete,
   dragHandle = false,
   onDoubleClick,
+  styleOverride = {},
 }) {
   const editableRef = useRef(null);
 
@@ -126,7 +127,7 @@ export function TagChip({
 
   return (
     <div
-      style={commonStyles}
+      style={{...commonStyles, ...styleOverride}}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
       onDoubleClick={onDoubleClick}
