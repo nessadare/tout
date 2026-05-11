@@ -9,6 +9,9 @@ export function Navbar({
   setCmdOpen,
   setSandboxOpen,
   sandbox,
+  tiles, // new
+  setTiles, // new
+  setSandbox, // new
 }) {
   // Build mutable lenses from ALL_TAGS + "Everything"
   const initialLenses = [
@@ -54,22 +57,63 @@ export function Navbar({
       setRenamingId(null);
       return;
     }
+    const oldTag = oldLens.name;
+    const newTag = trimmed;
+
+    // Update tiles: replace old tag with new tag
+    setTiles((prev) =>
+      prev.map((tile) => ({
+        ...tile,
+        tags: tile.tags.map((t) => (t === oldTag ? newTag : t)),
+      }))
+    );
+
+    // Update sandbox items that have this tag
+    setSandbox((prev) =>
+      prev.map((item) =>
+        item.tag === oldTag ? { ...item, tag: newTag } : item
+      )
+    );
+
+    // Update active lens if it contains the old tag
+    if (activeLens.includes(oldTag)) {
+      setLens((prev) => prev.map((t) => (t === oldTag ? newTag : t)));
+    }
+
+    // Update local lenses list
     setLenses((prev) =>
       prev.map((l) => (l.id === renamingId ? { ...l, name: trimmed } : l))
     );
-    if (activeLens.includes(oldLens.name)) {
-      setLens(activeLens.map((n) => (n === oldLens.name ? trimmed : n)));
-    }
+
     setRenamingId(null);
   };
 
-  const handleDeleteLens = (lens) => {
-    if (!lens.deletable) return;
-    setLenses((prev) => prev.filter((l) => l.id !== lens.id));
-    if (activeLens.includes(lens.name)) {
-      setLens(activeLens.filter((n) => n !== lens.name));
-    }
-  };
+    const handleDeleteLens = (lens) => {
+      if (!lens.deletable) return;
+      const tagToDelete = lens.name;
+
+      // Remove tag from all tiles
+      setTiles((prev) =>
+        prev.map((tile) => ({
+          ...tile,
+          tags: tile.tags.filter((t) => t !== tagToDelete),
+        }))
+      );
+
+      // Remove tag from sandbox items
+      setSandbox((prev) =>
+        prev.map((item) =>
+          item.tag === tagToDelete ? { ...item, tag: undefined } : item
+        )
+      );
+
+      // Remove from active lens
+      setLens((prev) => prev.filter((t) => t !== tagToDelete));
+
+      // Remove from local lenses list
+      setLenses((prev) => prev.filter((l) => l.id !== lens.id));
+    };
+
 
   const handleReorder = (fromIdx, toIdx) => {
     if (fromIdx === toIdx) return;
@@ -151,6 +195,8 @@ export function Navbar({
       );
     }
   };
+
+
 
   return (
     <header

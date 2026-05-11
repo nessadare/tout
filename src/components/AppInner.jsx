@@ -221,6 +221,9 @@ export function AppInner() {
         setCmdOpen={setCmdOpen}
         setSandboxOpen={setSandboxOpen}
         sandbox={sandbox}
+        tiles={tiles} // new
+        setTiles={setTiles} // new
+        setSandbox={setSandbox} // new
       />
 
       {/* Lens status bar */}
