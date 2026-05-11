@@ -177,121 +177,186 @@ export function BentoTile({
       if (sandboxRaw) {
         try {
           const item = JSON.parse(sandboxRaw);
-          console.log("✅ Adding sandbox item:", item.text);
-          const isLink = item.type === "link";
+          const { type, data, text } = item;
 
-          if (isLink) {
-            const existing = tile.widgets.find((w) => w.type === "resource");
-            if (existing) {
-              console.log("→ Adding to existing resource widget");
-              nextTile = {
-                ...tile,
-                widgets: tile.widgets.map((w) =>
-                  w.id === existing.id
-                    ? {
-                        ...w,
-                        data: {
-                          ...w.data,
-                          items: [
-                            ...(w.data.items || []),
-                            {
-                              id: `r${Date.now()}`,
-                              title: item.text,
-                              subtitle: "From sandbox",
-                              rating: 0,
-                              tag: "New",
-                            },
-                          ],
-                        },
-                      }
-                    : w
-                ),
-              };
-            } else {
-              console.log("→ Creating new resource widget");
-              nextTile = {
-                ...tile,
-                widgets: [
-                  ...tile.widgets,
-                  {
-                    id: `w${Date.now()}`,
-                    type: "resource",
-                    title: "Resources",
-                    data: {
-                      items: [
-                        {
-                          id: `r${Date.now()}`,
-                          title: item.text,
-                          subtitle: "From sandbox",
-                          rating: 0,
-                          tag: "New",
-                        },
-                      ],
-                    },
-                    ghosts: [],
-                  },
-                ],
-              };
-            }
+          // Only notes create a brand‑new widget each time
+          const shouldCreateNew = type === "note";
+
+          if (shouldCreateNew) {
+            // Create a new widget (no merging)
+            let newData = { content: text };
+            const widgetTitle = WIDGET_REGISTRY.note?.label || "Note";
+            const newWidget = {
+              id: `w${Date.now()}`,
+              type: "note",
+              title: widgetTitle,
+              data: newData,
+              ghosts: [],
+            };
+            nextTile = {
+              ...tile,
+              widgets: [...tile.widgets, newWidget],
+            };
+            updated = true;
           } else {
-            const existing = tile.widgets.find((w) => w.type === "task");
-            if (existing) {
-              console.log("→ Adding to existing task widget");
+            // Merge into existing widget of the same type (or create one)
+            // Map "link" sandbox type to "resource" widget
+            const targetType = type === "link" ? "resource" : type;
+            const existingWidget = tile.widgets.find(
+              (w) => w.type === targetType
+            );
+
+            if (existingWidget) {
+              // Append data to existing widget
+              let updatedData = { ...existingWidget.data };
+              switch (targetType) {
+                case "task":
+                  updatedData.tasks = [
+                    ...(updatedData.tasks || []),
+                    { id: `k${Date.now()}`, text, done: false },
+                  ];
+                  break;
+                case "resource":
+                  updatedData.items = [
+                    ...(updatedData.items || []),
+                    {
+                      id: `r${Date.now()}`,
+                      title:
+                        type === "link"
+                          ? data?.title || text
+                          : data?.title || text,
+                      subtitle:
+                        type === "link"
+                          ? data?.url || text
+                          : data?.url || "From sandbox",
+                      rating: 0,
+                      tag: type === "link" ? "Link" : "Resource",
+                    },
+                  ];
+                  break;
+                case "mediagrid":
+                  updatedData.items = [
+                    ...(updatedData.items || []),
+                    ...(data?.items || []),
+                  ];
+                  break;
+                case "calendar":
+                  updatedData.events = [
+                    ...(updatedData.events || []),
+                    {
+                      id: `c${Date.now()}`,
+                      title: text,
+                      date: data?.date || null,
+                    },
+                  ];
+                  break;
+                case "map":
+                  updatedData.locations = [
+                    ...(updatedData.locations || []),
+                    {
+                      id: `p${Date.now()}`,
+                      name: text,
+                      coordinates: data?.coordinates || null,
+                    },
+                  ];
+                  break;
+                default:
+                  console.warn("Unknown type for merging:", targetType);
+              }
               nextTile = {
                 ...tile,
                 widgets: tile.widgets.map((w) =>
-                  w.id === existing.id
-                    ? {
-                        ...w,
-                        data: {
-                          ...w.data,
-                          tasks: [
-                            ...(w.data.tasks || []),
-                            {
-                              id: `k${Date.now()}`,
-                              text: item.text,
-                              done: false,
-                            },
-                          ],
-                        },
-                      }
-                    : w
+                  w.id === existingWidget.id ? { ...w, data: updatedData } : w
                 ),
               };
             } else {
-              console.log("→ Creating new task widget");
+              // Create new widget of the target type
+              let newData = {};
+              switch (targetType) {
+                case "task":
+                  newData = {
+                    tasks: [{ id: `k${Date.now()}`, text, done: false }],
+                  };
+                  break;
+                case "resource":
+                  newData = {
+                    items: [
+                      {
+                        id: `r${Date.now()}`,
+                        title:
+                          type === "link"
+                            ? data?.title || text
+                            : data?.title || text,
+                        subtitle:
+                          type === "link"
+                            ? data?.url || text
+                            : data?.url || "From sandbox",
+                        rating: 0,
+                        tag: type === "link" ? "Link" : "Resource",
+                      },
+                    ],
+                  };
+                  break;
+                case "mediagrid":
+                  newData = { items: data?.items || [] };
+                  break;
+                case "calendar":
+                  newData = {
+                    events: [
+                      {
+                        id: `c${Date.now()}`,
+                        title: text,
+                        date: data?.date || null,
+                      },
+                    ],
+                  };
+                  break;
+                case "map":
+                  newData = {
+                    locations: [
+                      {
+                        id: `p${Date.now()}`,
+                        name: text,
+                        coordinates: data?.coordinates || null,
+                      },
+                    ],
+                  };
+                  break;
+                default:
+                  newData = { items: [{ id: `g${Date.now()}`, text }] };
+              }
+              const widgetTitle =
+                WIDGET_REGISTRY[targetType]?.label ||
+                targetType.charAt(0).toUpperCase() + targetType.slice(1);
               nextTile = {
                 ...tile,
                 widgets: [
                   ...tile.widgets,
                   {
                     id: `w${Date.now()}`,
-                    type: "task",
-                    title: "Tasks",
-                    data: {
-                      tasks: [
-                        {
-                          id: `k${Date.now()}`,
-                          text: item.text,
-                          done: false,
-                        },
-                      ],
-                    },
+                    type: targetType,
+                    title: widgetTitle,
+                    data: newData,
                     ghosts: [],
                   },
                 ],
               };
             }
+            updated = true;
           }
-          updated = true;
 
-          // Signal successful sandbox drop
+          if (updated) {
+            onUpdateTile(nextTile);
+            setRipple(true);
+            setTimeout(() => setRipple(false), 500);
+          }
+
+          // Remove from sandbox after successful drop
           if (sandboxItemId && onSandboxItemDropped) {
-            console.log("🗑️ Removing sandbox item:", sandboxItemId);
             onSandboxItemDropped(sandboxItemId);
           }
         } catch (err) {
-          console.error("❌ Error parsing sandbox item:", err);
+          console.error("Error parsing sandbox item:", err);
         }
       }
 

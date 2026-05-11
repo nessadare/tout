@@ -129,8 +129,8 @@ export const SEED_TILES = [
 
 export const SEED_SANDBOX = [
   { id:"s1", text:"Look up Ramsey theory before next lecture", type:"note", tags:["Study"] },
-  { id:"s2", text:"Borrow turntable needle from Marcus", type:"note", tags:["Creative"] },
+  { id:"s2", text:"Borrow turntable needle from Marcus", type:"task", tags:["Creative"] },
   { id:"s3", text:"https://arxiv.org/abs/2401.00000", type:"link", tags:["Study"] },
-  { id:"s4", text:"Book haircut appointment by Friday", type:"note", tags:["Personal"] },
+  { id:"s4", text:"Book haircut appointment by Friday", type:"task", tags:["Personal"] },
   { id:"s5", text:"https://kutting-edge.com/book", type:"link", tags:["Personal"] },
 ];
