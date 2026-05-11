@@ -1,18 +1,56 @@
+// src/components/tiles/TileEditMenu.jsx
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { T, TILE_SIZES, ALL_TAGS } from "@constants";
 import { focusProps } from "@utils/helpers";
 import { TagChip } from "@components/ui/TagChip";
 import { ConfirmModal } from "@components/modals/ConfirmModal";
+import { menuStyles as styles } from "./TileEditMenu.styles";
 
-export function TileEditMenu({ tile, onClose, onUpdate, onDelete }) {
-  const [showColorPicker, setShowColorPicker] = useState(false);
-  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
-  const [showSizePicker, setShowSizePicker] = useState(false);
-  const [editingTitle, setEditingTitle] = useState(false);
-  const [titleInput, setTitleInput] = useState(tile.title);
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+// ----- Subcomponents -----
+const TitleEditor = ({
+  tile,
+  editingTitle,
+  setEditingTitle,
+  titleInput,
+  setTitleInput,
+  onSave,
+}) => {
+  if (editingTitle) {
+    return (
+      <input
+        autoFocus
+        value={titleInput}
+        onChange={(e) => setTitleInput(e.target.value)}
+        onBlur={onSave}
+        onKeyDown={(e) => e.key === "Enter" && onSave()}
+        style={styles.input}
+      />
+    );
+  }
+  return (
+    <div onClick={() => setEditingTitle(true)} style={styles.titleDisplay}>
+      <span style={styles.titleText}>{tile.title}</span>
+      <span style={styles.editIcon} title="Edit name">
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke={T.muted}
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+        </svg>
+      </span>
+    </div>
+  );
+};
 
+const ColorPicker = ({ currentColor, onSelect, isOpen, setIsOpen }) => {
   const colors = [
     { name: "Violet", value: T.violet },
     { name: "Rose", value: T.rose },
@@ -23,24 +61,181 @@ export function TileEditMenu({ tile, onClose, onUpdate, onDelete }) {
     { name: "Gold", value: T.gold },
   ];
 
+  return (
+    <div style={styles.section}>
+      <button onClick={() => setIsOpen(!isOpen)} style={styles.pickerButton}>
+        <span>COLOR</span>
+        <div style={styles.colorPreview(currentColor)} />
+      </button>
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            style={styles.colorGrid}
+          >
+            {colors.map((color) => (
+              <button
+                key={color.value}
+                onClick={() => {
+                  onSelect(color.value);
+                  setIsOpen(false);
+                }}
+                style={styles.colorOption(
+                  color.value,
+                  currentColor === color.value
+                )}
+                title={color.name}
+              />
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
+const EmojiPicker = ({ currentEmoji, onSelect, isOpen, setIsOpen }) => {
   const emojis = ["∑", "✦", "◈", "⟁", "◉", "⬡", "◆", "∎", "⊕", "⬢", "◯", "⬟"];
+  return (
+    <div style={styles.section}>
+      <button onClick={() => setIsOpen(!isOpen)} style={styles.pickerButton}>
+        <span>ICON</span>
+        <span style={{ fontSize: 16 }}>{currentEmoji}</span>
+      </button>
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            style={styles.emojiGrid}
+          >
+            {emojis.map((emoji) => (
+              <button
+                key={emoji}
+                onClick={() => {
+                  onSelect(emoji);
+                  setIsOpen(false);
+                }}
+                style={styles.emojiOption(currentEmoji === emoji)}
+              >
+                {emoji}
+              </button>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
+const SizePicker = ({ currentW, currentH, onSelect, isOpen, setIsOpen }) => {
+  return (
+    <div style={styles.section}>
+      <button onClick={() => setIsOpen(!isOpen)} style={styles.pickerButton}>
+        <span>SIZE</span>
+        <span style={{ fontSize: 10, color: T.muted }}>
+          {currentW}×{currentH}
+        </span>
+      </button>
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            style={styles.sizeGrid}
+          >
+            {Object.entries(TILE_SIZES).map(([key, size]) => (
+              <button
+                key={key}
+                onClick={() => {
+                  onSelect(size.w, size.h);
+                  setIsOpen(false);
+                }}
+                style={styles.sizeOption(
+                  currentW === size.w && currentH === size.h
+                )}
+              >
+                {size.label}
+              </button>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
+const TagList = ({ tags, onTagToggle, availableTags }) => {
+  return (
+    <div style={styles.section}>
+      <label style={styles.label}>TAGS</label>
+      <div style={styles.tagsContainer}>
+        {availableTags.map((tag) => {
+          const active = tags?.includes(tag);
+          return (
+            <TagChip
+              key={tag}
+              tag={tag}
+              xs
+              active={active}
+              onClick={() => onTagToggle(tag, active)}
+              collapsed={null}
+            />
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+const ActionButtons = ({ pinned, onTogglePin, onDelete }) => (
+  <>
+    <button onClick={onTogglePin} style={styles.actionButton(pinned)}>
+      <span>{pinned ? "◆" : "◇"}</span>
+      <span style={{ fontFamily: "monospace", letterSpacing: "0.08em" }}>
+        {pinned ? "UNPIN TILE" : "PIN TILE"}
+      </span>
+    </button>
+    <button onClick={onDelete} style={styles.actionButton(false, true)}>
+      <span>🗑</span>
+      <span style={{ fontFamily: "monospace", letterSpacing: "0.08em" }}>
+        DELETE TILE
+      </span>
+    </button>
+  </>
+);
+
+// ----- Main Component -----
+export function TileEditMenu({ tile, onClose, onUpdate, onDelete, availableTags }) {
+  const [showColorPicker, setShowColorPicker] = useState(false);
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const [showSizePicker, setShowSizePicker] = useState(false);
+  const [editingTitle, setEditingTitle] = useState(false);
+  const [titleInput, setTitleInput] = useState(tile.title);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   const handleSaveTitle = () => {
     if (titleInput.trim()) {
-      const newTitle = titleInput.trim();
-      onUpdate?.({ ...tile, title: newTitle });
+      onUpdate?.({ ...tile, title: titleInput.trim() });
       setEditingTitle(false);
     }
   };
 
-  const handleDeleteClick = () => {
-    setShowDeleteConfirm(true);
-  };
-
+  const handleDeleteClick = () => setShowDeleteConfirm(true);
   const handleDeleteConfirm = () => {
     setShowDeleteConfirm(false);
     if (onDelete) onDelete();
     else onClose();
+  };
+
+  const handleTagToggle = (tag, active) => {
+    const current = tile.tags || [];
+    const next = active ? current.filter((t) => t !== tag) : [...current, tag];
+    onUpdate?.({ ...tile, tags: next });
   };
 
   return (
@@ -48,423 +243,55 @@ export function TileEditMenu({ tile, onClose, onUpdate, onDelete }) {
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
-      style={{
-        position: "absolute",
-        top: 50,
-        right: 10,
-        width: 240,
-        background: T.overlay,
-        border: `1px solid ${T.active}`,
-        borderRadius: 12,
-        padding: 12,
-        boxShadow: "0 8px 32px rgba(0,0,0,0.8)",
-        zIndex: 100,
-      }}
+      style={styles.container}
     >
-      {/* add exit button */}
-      <button
-        onClick={onClose}
-        style={{
-          position: "absolute",
-          top: 8,
-          right: 8,
-          background: T.raised,
-          border: `1px solid ${T.subtle}`,
-          borderRadius: 6,
-          padding: "4px 8px",
-          color: T.primary,
-          fontSize: 11,
-          cursor: "pointer",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          fontFamily: "monospace",
-          letterSpacing: "0.08em",
-        }}
-        onMouseEnter={(e) => (e.currentTarget.style.background = T.overlay)}
-        onMouseLeave={(e) => (e.currentTarget.style.background = T.raised)}
-      >
+      <button onClick={onClose} style={styles.closeButton}>
         ✕
       </button>
-      {/* Title Edit */}
-      <div style={{ marginBottom: 12 }}>
-        <label
-          style={{
-            fontSize: 9,
-            color: T.muted,
-            fontFamily: "monospace",
-            letterSpacing: "0.08em",
-          }}
-        >
-          TILE NAME
-        </label>
-        {editingTitle ? (
-          <input
-            autoFocus
-            value={titleInput}
-            onChange={(e) => setTitleInput(e.target.value)}
-            onBlur={handleSaveTitle}
-            onKeyDown={(e) => e.key === "Enter" && handleSaveTitle()}
-            style={{
-              width: "100%",
-              marginTop: 4,
-              padding: "6px 8px",
-              background: T.raised,
-              border: `1px solid ${T.focus}`,
-              borderRadius: 6,
-              color: T.primary,
-              fontSize: 12,
-              outline: "none",
-              fontFamily: "monospace",
-            }}
-          />
-        ) : (
-          <div
-            onClick={() => setEditingTitle(true)}
-            style={{
-              marginTop: 4,
-              padding: "6px 8px",
-              background: T.raised,
-              border: `1px solid ${T.subtle}`,
-              borderRadius: 6,
-              color: T.primary,
-              fontSize: 12,
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 6,
-              fontFamily: "monospace",
-            }}
-          >
-            <span
-              style={{
-                flex: 1,
-                minWidth: 0,
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-              }}
-            >
-              {tile.title}
-            </span>
-            <span
-              style={{ flexShrink: 0, display: "flex", alignItems: "center" }}
-              title="Edit name"
-            >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke={T.muted}
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-              </svg>
-            </span>
-          </div>
-        )}
+
+      <div style={styles.section}>
+        <label style={styles.label}>TILE NAME</label>
+        <TitleEditor
+          tile={tile}
+          editingTitle={editingTitle}
+          setEditingTitle={setEditingTitle}
+          titleInput={titleInput}
+          setTitleInput={setTitleInput}
+          onSave={handleSaveTitle}
+        />
       </div>
 
-      {/* Color Picker */}
-      <div style={{ marginBottom: 12 }}>
-        <button
-          onClick={() => setShowColorPicker(!showColorPicker)}
-          style={{
-            width: "100%",
-            padding: "8px",
-            background: T.raised,
-            border: `1px solid ${T.subtle}`,
-            borderRadius: 6,
-            color: T.primary,
-            fontSize: 11,
-            cursor: "pointer",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            fontFamily: "monospace",
-            letterSpacing: "0.08em",
-          }}
-        >
-          <span>COLOR</span>
-          <div
-            style={{
-              width: 16,
-              height: 16,
-              borderRadius: 4,
-              background: tile.color,
-              border: `1px solid ${T.subtle}`,
-            }}
-          />
-        </button>
+      <ColorPicker
+        currentColor={tile.color}
+        onSelect={(color) => onUpdate?.({ ...tile, color })}
+        isOpen={showColorPicker}
+        setIsOpen={setShowColorPicker}
+      />
 
-        <AnimatePresence>
-          {showColorPicker && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(4, 1fr)",
-                gap: 6,
-                marginTop: 6,
-                overflow: "hidden",
-              }}
-            >
-              {colors.map((color) => (
-                <button
-                  key={color.value}
-                  onClick={() => {
-                    onUpdate?.({ ...tile, color: color.value });
-                    setShowColorPicker(false);
-                  }}
-                  style={{
-                    width: "100%",
-                    height: 32,
-                    background: color.value,
-                    border:
-                      tile.color === color.value
-                        ? `2px solid ${T.primary}`
-                        : `1px solid ${T.subtle}`,
-                    borderRadius: 6,
-                    cursor: "pointer",
-                  }}
-                  title={color.name}
-                />
-              ))}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+      <EmojiPicker
+        currentEmoji={tile.emoji}
+        onSelect={(emoji) => onUpdate?.({ ...tile, emoji })}
+        isOpen={showEmojiPicker}
+        setIsOpen={setShowEmojiPicker}
+      />
 
-      {/* Emoji Picker */}
-      <div style={{ marginBottom: 12 }}>
-        <button
-          onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-          style={{
-            width: "100%",
-            padding: "8px",
-            background: T.raised,
-            border: `1px solid ${T.subtle}`,
-            borderRadius: 6,
-            color: T.primary,
-            fontSize: 11,
-            cursor: "pointer",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            fontFamily: "monospace",
-            letterSpacing: "0.08em",
-          }}
-        >
-          <span>ICON</span>
-          <span style={{ fontSize: 16 }}>{tile.emoji}</span>
-        </button>
+      <SizePicker
+        currentW={tile.w}
+        currentH={tile.h}
+        onSelect={(w, h) => onUpdate?.({ ...tile, w, h })}
+        isOpen={showSizePicker}
+        setIsOpen={setShowSizePicker}
+      />
 
-        <AnimatePresence>
-          {showEmojiPicker && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(6, 1fr)",
-                gap: 4,
-                marginTop: 6,
-                overflow: "hidden",
-              }}
-            >
-              {emojis.map((emoji) => (
-                <button
-                  key={emoji}
-                  onClick={() => {
-                    onUpdate?.({ ...tile, emoji });
-                    setShowEmojiPicker(false);
-                  }}
-                  style={{
-                    padding: 8,
-                    background: tile.emoji === emoji ? T.gold20 : T.raised,
-                    border: `1px solid ${tile.emoji === emoji ? T.gold : T.subtle}`,
-                    borderRadius: 6,
-                    fontSize: 16,
-                    cursor: "pointer",
-                  }}
-                >
-                  {emoji}
-                </button>
-              ))}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+      <TagList tags={tile.tags} onTagToggle={handleTagToggle} availableTags={availableTags} />
 
-      {/* Size Picker */}
-      <div style={{ marginBottom: 12 }}>
-        <button
-          onClick={() => setShowSizePicker(!showSizePicker)}
-          style={{
-            width: "100%",
-            padding: "8px",
-            background: T.raised,
-            border: `1px solid ${T.subtle}`,
-            borderRadius: 6,
-            color: T.primary,
-            fontSize: 11,
-            cursor: "pointer",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            fontFamily: "monospace",
-            letterSpacing: "0.08em",
-          }}
-        >
-          <span>SIZE</span>
-          <span style={{ fontSize: 10, color: T.muted }}>
-            {tile.w}×{tile.h}
-          </span>
-        </button>
+      <div style={styles.divider} />
 
-        <AnimatePresence>
-          {showSizePicker && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: 4,
-                marginTop: 6,
-                overflow: "hidden",
-              }}
-            >
-              {Object.entries(TILE_SIZES).map(([key, size]) => (
-                <button
-                  key={key}
-                  onClick={() => {
-                    onUpdate?.({ ...tile, w: size.w, h: size.h });
-                    setShowSizePicker(false);
-                  }}
-                  style={{
-                    padding: "6px 8px",
-                    background:
-                      tile.w === size.w && tile.h === size.h
-                        ? T.gold20
-                        : T.raised,
-                    border: `1px solid ${tile.w === size.w && tile.h === size.h ? T.gold : T.subtle}`,
-                    borderRadius: 6,
-                    color: T.primary,
-                    fontSize: 10,
-                    cursor: "pointer",
-                    textAlign: "left",
-                    fontFamily: "monospace",
-                  }}
-                >
-                  {size.label}
-                </button>
-              ))}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-
-      {/* Tags */}
-      <div style={{ marginBottom: 12 }}>
-        <label
-          style={{
-            fontSize: 9,
-            color: T.muted,
-            fontFamily: "monospace",
-            letterSpacing: "0.08em",
-          }}
-        >
-          TAGS
-        </label>
-        <div
-          style={{
-            marginTop: 4,
-            display: "flex",
-            flexWrap: "wrap",
-            gap: 4,
-          }}
-        >
-          {ALL_TAGS.map((tag) => {
-            const active = tile.tags?.includes(tag);
-            return (
-              <TagChip
-                key={tag}
-                tag={tag}
-                xs
-                active={active}
-                onClick={() => {
-                  const current = tile.tags || [];
-                  const next = active
-                    ? current.filter((t) => t !== tag)
-                    : [...current, tag];
-                  onUpdate?.({ ...tile, tags: next });
-                }}
-                onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.8")}
-                onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
-                collapsed={null}
-              />
-            );
-          })}
-        </div>
-      </div>
-
-      <div style={{ height: 1, background: T.hairline, margin: "8px 0" }} />
-
-      {/* Actions */}
-      <button
-        onClick={() => onUpdate?.({ ...tile, pinned: !tile.pinned })}
-        style={{
-          width: "100%",
-          padding: "8px",
-          marginBottom: 6,
-          background: tile.pinned ? T.gold20 : T.raised,
-          border: `1px solid ${tile.pinned ? T.gold : T.subtle}`,
-          borderRadius: 6,
-          color: tile.pinned ? T.gold : T.primary,
-          fontSize: 11,
-          cursor: "pointer",
-          display: "flex",
-          alignItems: "center",
-          gap: 8,
-        }}
-      >
-        <span>{tile.pinned ? "◆" : "◇"}</span>
-        <span style={{ fontFamily: "monospace", letterSpacing: "0.08em" }}>
-          {tile.pinned ? "UNPIN TILE" : "PIN TILE"}
-        </span>
-      </button>
-
-      <button
-        onClick={handleDeleteClick}
-        style={{
-          width: "100%",
-          padding: "8px",
-          background: `${T.danger}18`,
-          border: `1px solid ${T.danger}30`,
-          borderRadius: 6,
-          color: T.danger,
-          fontSize: 11,
-          cursor: "pointer",
-          display: "flex",
-          alignItems: "center",
-          gap: 8,
-        }}
-      >
-        <span>🗑</span>
-        <span style={{ fontFamily: "monospace", letterSpacing: "0.08em" }}>
-          DELETE TILE
-        </span>
-      </button>
+      <ActionButtons
+        pinned={tile.pinned}
+        onTogglePin={() => onUpdate?.({ ...tile, pinned: !tile.pinned })}
+        onDelete={handleDeleteClick}
+      />
 
       <ConfirmModal
         open={showDeleteConfirm}
@@ -475,19 +302,8 @@ export function TileEditMenu({ tile, onClose, onUpdate, onDelete }) {
         onConfirm={handleDeleteConfirm}
         onCancel={() => setShowDeleteConfirm(false)}
       />
-      <p
-        style={{
-          fontSize: 9,
-          color: T.muted,
-          fontFamily: "monospace",
-          letterSpacing: "0.08em",
-          textAlign: "center",
-          fontStyle: "italic",
-          marginBottom: 0,
-        }}
-      >
-        Changes saved automatically.
-      </p>
+
+      <p style={styles.footerNote}>Changes saved automatically.</p>
     </motion.div>
   );
 }

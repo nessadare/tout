@@ -1,9 +1,9 @@
-import { useState, useCallback, useMemo, useRef, act } from "react";
-
+// src/components/AppInner.jsx
+import { useState, useCallback, useMemo, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { useDrag } from "@contexts/DragContext";
 import { useGridLayout } from "@hooks/useGridLayout";
 import { useKeyboardShortcuts } from "@hooks/useKeyboardShortcuts";
-import { motion, AnimatePresence } from "framer-motion";
 import {
   T,
   WIDGET_REGISTRY,
@@ -25,7 +25,54 @@ import { SandboxDrawer } from "./modals/SandboxDrawer";
 import { CommandPalette } from "./modals/CommandPalette";
 import { CreateTileModal } from "./modals/CreateTileModal";
 import { TileExpandedOverlay } from "./modals/TileExpandedOverlay";
+import { appStyles as styles } from "./AppInner.styles";
+import { useLensManager } from "@hooks/useLensManager";
 
+
+// ----- Subcomponent: Lens Status Bar -----
+const LensStatusBar = ({ activeLens, setLens, tiles }) => {
+  if (activeLens.length === 0) return null;
+
+  const filteredCount = tiles.filter((tile) => {
+    if (!activeLens || activeLens.length === 0) return true;
+    if (tile.pinned) return true;
+    return tile.tags.some((t) => activeLens.includes(t));
+  }).length;
+
+  return (
+    <div style={styles.lensBar}>
+      <span style={styles.lensIndicator}>◎ LENS</span>
+      {activeLens.map((t) => (
+        <TagChip
+          key={t}
+          tag={t}
+          active
+          onClick={() => setLens((p) => p.filter((l) => l !== t))}
+          xs
+          onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.8")}
+          onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
+          collapsed={null}
+        />
+      ))}
+      <span style={styles.lensStats}>
+        {filteredCount} tiles active · {tiles.length - filteredCount} filtered
+      </span>
+      <button
+        onClick={() => setLens([])}
+        {...focusProps}
+        style={styles.clearButton}
+        onFocus={(e) => (e.currentTarget.style.color = T.primary)}
+        onBlur={(e) => (e.currentTarget.style.color = T.muted)}
+        onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.8")}
+        onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
+      >
+        Clear ✕
+      </button>
+    </div>
+  );
+};
+
+// ----- Main Component -----
 export function AppInner() {
   const [tiles, setTiles] = useState(SEED_TILES);
   const [sandbox, setSandbox] = useState(SEED_SANDBOX);
@@ -38,9 +85,9 @@ export function AppInner() {
 
   const { isDragging, dragType, endDrag } = useDrag();
 
-  // Add virtual "+" tile to tiles for layout calculation
-  const tilesWithAddButton = useMemo(() => {
-    return [
+  // Add virtual "+" tile for layout
+  const tilesWithAddButton = useMemo(
+    () => [
       ...tiles,
       {
         id: "__add_tile__",
@@ -53,10 +100,10 @@ export function AppInner() {
         h: 1,
         widgets: [],
       },
-    ];
-  }, [tiles]);
+    ],
+    [tiles]
+  );
 
-  // show a placeholder while dragging a widget over the grid
   const placeholderFlag = isDragging && dragType === "widget";
   const { gridRef, layout } = useGridLayout(
     tilesWithAddButton,
@@ -65,7 +112,6 @@ export function AppInner() {
   );
   const gridHeight = layout.get("__height__")?.height || 600;
 
-  // Keyboard shortcuts
   useKeyboardShortcuts({
     onCommandPalette: () => setCmdOpen(true),
     onEscape: () => {
@@ -178,20 +224,20 @@ export function AppInner() {
 
   const expandedTile = tiles.find((t) => t.id === expandedId);
 
-  // only create tile if widget dropped on add tile, not on nothing/grid
-
   const handleGridDrop = useCallback(
     (e) => {
       e.preventDefault();
       const wt = e.dataTransfer.getData("widget-type");
       if (wt) {
         const reg = WIDGET_REGISTRY[wt];
-          createTile({ title: `New ${reg.label}`, baseWidget: wt, tags: activeLens });
-        }
-        endDrag();
-      
+        createTile({
+          title: `New ${reg.label}`,
+          baseWidget: wt,
+          tags: activeLens,
+        });
+      }
+      endDrag();
     },
-    // dependencies allow us to use the latest values of createTile, endDrag, and activeLens without causing unnecessary re-renders
     [createTile, endDrag, activeLens]
   );
 
@@ -200,119 +246,90 @@ export function AppInner() {
     setSandbox((p) => p.filter((s) => s.id !== itemId));
   }, []);
 
-  // Compute container width for "add tile" slot positioning
-  const containerW = gridRef.current?.offsetWidth || 900;
+  const initialLenses = useMemo(
+    () => [
+      {
+        id: "everything",
+        name: "Everything",
+        deletable: false,
+        renameable: false,
+      },
+      ...ALL_TAGS.map((tag, idx) => ({
+        id: `tag-${idx}`,
+        name: tag,
+        deletable: true,
+        renameable: true,
+      })),
+    ],
+    []
+  );
+
+  const {
+    lenses,
+    isEditing: isEditingLenses,
+    renamingId,
+    renameValue,
+    setRenameValue,
+    dragOverIndex,
+    draggedId,
+    handleEditToggle,
+    handleStartRename,
+    handleConfirmRename,
+    handleDeleteLens,
+    handleDragStart,
+    handleDragEnd,
+    handleDragOver,
+    handleDragLeave,
+    handleDrop,
+    handleLensClick,
+  } = useLensManager(initialLenses, activeLens, setLens, setTiles, setSandbox);
+
+  // Derive available tags (all lenses except "Everything")
+  const availableTags = lenses
+    .filter((l) => l.name !== "Everything")
+    .map((l) => l.name);
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        background: T.base,
-        color: T.primary,
-        fontFamily: "'JetBrains Mono','Courier New',monospace",
-      }}
-    >
+    <div style={styles.container}>
       <PlacementBanner isDragging={isDragging} dragType={dragType} />
 
-      {/* TOP NAV */}
       <Navbar
         activeLens={activeLens}
         setLens={setLens}
         setCmdOpen={setCmdOpen}
         setSandboxOpen={setSandboxOpen}
         sandbox={sandbox}
-        tiles={tiles} // new
-        setTiles={setTiles} // new
-        setSandbox={setSandbox} // new
+        tiles={tiles}
+        setTiles={setTiles}
+        setSandbox={setSandbox}
+        // new lens props
+        lenses={lenses}
+        isEditingLenses={isEditingLenses}
+        renamingId={renamingId}
+        renameValue={renameValue}
+        setRenameValue={setRenameValue}
+        dragOverIndex={dragOverIndex}
+        draggedId={draggedId}
+        onEditToggle={handleEditToggle}
+        onStartRename={handleStartRename}
+        onConfirmRename={handleConfirmRename}
+        onDeleteLens={handleDeleteLens}
+        onDragStart={handleDragStart}
+        onDragEnd={handleDragEnd}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+        onLensClick={handleLensClick}
       />
 
-      {/* Lens status bar */}
-      {/* Only show when a lens is active, or if there are filtered items (to avoid empty state confusion)*/}
-      {activeLens.length > 0 && (
-        <div
-          style={{
-            margin: "14px 24px",
-            padding: "6px 13px",
-            background: T.gold10,
-            border: `1px solid ${T.gold}18`,
-            borderRadius: 8,
-            display: "flex",
-            alignItems: "center",
-            gap: 7,
-          }}
-        >
-          <span
-            style={{
-              fontSize: 9,
-              color: T.gold,
-              fontFamily: "monospace",
-              letterSpacing: "0.06em",
-              flexShrink: 0,
-            }}
-          >
-            ◎ LENS
-          </span>
-          {activeLens.map((t) => (
-            <TagChip
-              key={t}
-              tag={t}
-              active
-              onClick={() => setLens((p) => p.filter((l) => l !== t))}
-              xs
-              onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.8")}
-              onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
-              collapsed={null}
-            />
-          ))}
-          <span style={{ fontSize: 9, color: T.muted, marginLeft: 4 }}>
-            {(() => {
-              const filteredCount = tiles.filter((tile) => {
-                if (!activeLens || activeLens.length === 0) return true;
-                if (tile.pinned) return true;
-                return tile.tags.some((t) => activeLens.includes(t));
-              }).length;
-              return `${filteredCount} tiles active · ${tiles.length - filteredCount} filtered`;
-            })()}
-          </span>
-          <button
-            onClick={() => setLens([])}
-            {...focusProps}
-            style={{
-              marginLeft: "auto",
-              background: "none",
-              border: "none",
-              color: T.muted,
-              cursor: "pointer",
-              fontSize: 10,
-              outline: "none",
-              flexShrink: 0,
-              fontFamily: "monospace",
-            }}
-            onFocus={(e) => (e.currentTarget.style.color = T.primary)}
-            onBlur={(e) => (e.currentTarget.style.color = T.muted)}
-            onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.8")}
-            onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
-          >
-            Clear ✕
-          </button>
-        </div>
-      )}
+      <LensStatusBar activeLens={activeLens} setLens={setLens} tiles={tiles} />
 
-      {/* BENTO GRID - Absolute positioning with smart packing */}
       <motion.main
         ref={gridRef}
         animate={{ height: gridHeight + 100 }}
         transition={{ type: "spring", stiffness: 200, damping: 25 }}
-        style={{
-          position: "relative",
-          padding: `18px ${PADDING}px 120px`,
-          maxWidth: 1400,
-          margin: "0 auto",
-          height: gridHeight + 100,
-          transition: "height 0.4s cubic-bezier(0.34,1.56,0.64,1)",
-        }}
+        style={styles.gridMain}
       >
-        {/* render placeholder if layout engine calculated one */}
         {layout.get("__add_tile_placeholder__") && (
           <motion.div
             style={{
@@ -321,8 +338,6 @@ export function AppInner() {
               top: layout.get("__add_tile_placeholder__")?.top,
               width: layout.get("__add_tile_placeholder__")?.width,
               height: layout.get("__add_tile_placeholder__")?.height,
-              // background: T.gold10,
-              // border: `2px dashed ${T.gold}`,
               borderRadius: 14,
               pointerEvents: "none",
               zIndex: 5,
@@ -333,7 +348,6 @@ export function AppInner() {
         {tilesWithAddButton.map((tile) => {
           const rect = layout.get(tile.id);
           if (!rect) return null;
-
           const isAddTile = tile.id === "__add_tile__";
 
           return (
@@ -346,18 +360,10 @@ export function AppInner() {
               <BentoTile
                 tile={tile}
                 rect={rect}
-                onUpdateTile={
-                  tile.id === "__add_tile__" ? undefined : updateTile
-                }
-                onGapFill={
-                  tile.id === "__add_tile__" ? undefined : handleGapFill
-                }
+                onUpdateTile={isAddTile ? undefined : updateTile}
+                onGapFill={isAddTile ? undefined : handleGapFill}
                 isGapFilling={gapFillId === tile.id}
-                onExpand={
-                  tile.id === "__add_tile__"
-                    ? () => setCreateOpen(true)
-                    : setExpandedId
-                }
+                onExpand={isAddTile ? () => setCreateOpen(true) : setExpandedId}
                 onSandboxItemDropped={handleSandboxItemDropped}
               />
             </div>
@@ -366,7 +372,6 @@ export function AppInner() {
       </motion.main>
 
       <FABToolbox onCreateBlankTile={createBlankTile} />
-
       <SandboxDrawer
         open={sandboxOpen}
         items={sandbox}
@@ -374,18 +379,17 @@ export function AppInner() {
         onRemoveItem={(id) => setSandbox((p) => p.filter((s) => s.id !== id))}
         onClose={() => setSandboxOpen(false)}
       />
-
       <CommandPalette
         open={cmdOpen}
         onClose={() => setCmdOpen(false)}
         onCreateTile={() => setCreateOpen(true)}
         onSetLens={setLens}
       />
-
       <CreateTileModal
         open={createOpen}
         onClose={() => setCreateOpen(false)}
         onCreate={createTile}
+        availableTags={availableTags}
       />
 
       {expandedId && expandedTile && (
@@ -399,52 +403,32 @@ export function AppInner() {
           }}
           onGapFill={handleGapFill}
           isGapFilling={gapFillId === expandedId}
+          availableTags={availableTags}
         />
       )}
 
       <style>{`
-      @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap');
-
-      html, body {
-        margin: 0;
-        padding: 0;
-      }
-      
-      body {
-        background: ${T.base};
-      }
-
-      [draggable="true"] {
-        cursor: grab;
-        user-select: none;
-        -webkit-user-select: none;
-      }
-      
-      [draggable="true"]:active {
-        cursor: grabbing;
-      }
-
-      * { box-sizing: border-box; }
-      *:focus { outline: none; }
-
-      ::-webkit-scrollbar { width:3px; height:3px; }
-      ::-webkit-scrollbar-track { background:transparent; }
-      ::-webkit-scrollbar-thumb { background:${T.subtle}; border-radius:2px; }
-
-      input::placeholder, textarea::placeholder { color:${T.muted}; }
-
-      [draggable="true"] { user-select:none; -webkit-user-select:none; }
-
-      @keyframes cmdIn {
-        from { opacity:0; transform:translateY(-6px) scale(0.98); }
-        to   { opacity:1; transform:translateY(0) scale(1); }
-      }
-
-      @keyframes rippleIn {
-        0%   { opacity:1; transform:scale(0.7); }
-        100% { opacity:0; transform:scale(1.1); }
-      }
-    `}</style>
+        @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap');
+        html, body { margin: 0; padding: 0; }
+        body { background: ${T.base}; }
+        [draggable="true"] { cursor: grab; user-select: none; -webkit-user-select: none; }
+        [draggable="true"]:active { cursor: grabbing; }
+        * { box-sizing: border-box; }
+        *:focus { outline: none; }
+        ::-webkit-scrollbar { width: 3px; height: 3px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: ${T.subtle}; border-radius: 2px; }
+        input::placeholder, textarea::placeholder { color: ${T.muted}; }
+        [draggable="true"] { user-select: none; -webkit-user-select: none; }
+        @keyframes cmdIn {
+          from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+          to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes rippleIn {
+          0%   { opacity: 1; transform: scale(0.7); }
+          100% { opacity: 0; transform: scale(1.1); }
+        }
+      `}</style>
     </div>
   );
 }

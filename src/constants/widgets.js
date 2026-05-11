@@ -26,5 +26,5 @@ export const WIDGET_REGISTRY = {
     color: T.lime,
     desc: "Images, quotes, mood",
   },
-  map: { label: "Map", icon: "⬡", color: T.sky, desc: "Locations" },
+  // map: { label: "Map", icon: "⬡", color: T.sky, desc: "Locations" },
 };
