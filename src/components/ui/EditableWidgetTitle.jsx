@@ -37,6 +37,7 @@ export function EditableWidgetTitle({ widget, onUpdateTitle, color }) {
         </span>
 
         <input
+          className="editable-title-input" // class to remove focus ring
           value={widget.title || ""}
           onChange={(e) => onUpdateTitle(e.target.value)}
           onFocus={() => setIsFocused(true)}
@@ -61,6 +62,7 @@ export function EditableWidgetTitle({ widget, onUpdateTitle, color }) {
             margin: 0,
             fontFamily: "inherit",
             fontWeight: 800,
+            boxShadow: "none", // ensure no box-shadow
           }}
         />
       </div>
@@ -78,6 +80,13 @@ export function EditableWidgetTitle({ widget, onUpdateTitle, color }) {
       >
         ✎
       </span>
+
+      <style>{`
+        .editable-title-input:focus-visible {
+          box-shadow: none !important;
+          outline: none;
+        }
+      `}</style>
     </div>
   );
 }

@@ -29,7 +29,7 @@ const QuickMode = ({ quickText, setQuickText, onSubmit, inputRef }) => (
       value={quickText}
       onChange={(e) => setQuickText(e.target.value)}
       onKeyDown={(e) => e.key === "Enter" && onSubmit()}
-      placeholder="Paste link or write a note..."
+      placeholder="Paste link or type a task..."
       style={{ flex: 1, ...styles.inputStyle, marginBottom: 0 }}
     />
     <button onClick={onSubmit} style={styles.addButton}>
@@ -342,13 +342,13 @@ export function SandboxDrawer({
             onClick={() => setMode("quick")}
             style={styles.modeButton(mode === "quick")}
           >
-            ✦ Quick dump
+            Quick dump
           </button>
           <button
             onClick={() => setMode("detailed")}
             style={styles.modeButton(mode === "detailed")}
           >
-            ✦ Detailed
+            Detailed
           </button>
         </div>
         {mode === "quick" ? (

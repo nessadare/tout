@@ -88,11 +88,12 @@ export const styles = {
     position: "absolute",
     top: 0,
     left: 0,
-    right: 20,
+    right: 0,
     height: 2,
     background: `linear-gradient(90deg, ${color}90, transparent)`,
-    opacity: 0.8,
-    borderRadius: "2px 2px 0 0",
+    borderTopLeftRadius: 20, // match tile's border-radius
+    borderTopRightRadius: 20,
+    pointerEvents: "none",
   }),
   headerRow: {
     display: "flex",
