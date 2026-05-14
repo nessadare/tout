@@ -1,4 +1,5 @@
-import { T } from "@constants";
+// src/components/widgets/NoteWidget.styles.js
+import { T, FONTS } from "@constants";
 
 export const noteStyles = {
   container: {
@@ -48,8 +49,8 @@ export const noteStyles = {
   ghostsLabel: {
     fontSize: 9,
     color: T.gold,
-    fontFamily: "monospace",
-    letterSpacing: "0.08em",
+    fontFamily: FONTS.sans, // was monospace
+    letterSpacing: "normal", // removed wide tracking
     opacity: 0.8,
   },
 };

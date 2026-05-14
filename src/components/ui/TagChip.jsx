@@ -1,4 +1,5 @@
-import { T } from "@constants";
+// src/components/ui/TagChip.jsx
+import { T, FONTS } from "@constants"; // added FONTS
 import { focusProps } from "@utils/helpers";
 import { useRef, useEffect } from "react";
 
@@ -22,7 +23,6 @@ export function TagChip({
 }) {
   const editableRef = useRef(null);
 
-  // Focus and select text when entering rename mode
   useEffect(() => {
     if (isRenaming && editableRef.current) {
       editableRef.current.focus();
@@ -58,22 +58,32 @@ export function TagChip({
   const commonStyles = {
     display: "inline-flex",
     alignItems: "center",
-    padding: isRenaming ? (xs ? "2px 7px" : "3px 9px") : isEditing ? "0px 9px" : "0px",
+    padding: isRenaming
+      ? xs
+        ? "2px 7px"
+        : "3px 9px"
+      : isEditing
+        ? "0px 9px"
+        : "0px",
     gap: isRenaming ? 4 : 0,
     borderRadius: 999,
-    background: active ? T.gold : T.subtle,
+    background: active ? T.gold : T.raised,
     color: active ? T.void : T.secondary,
     border: isRenaming
-      ? `1px solid ${T.focus}`
+      ? `1px solid ${T.gold}`
       : active
-        ? `1px solid rgba(228,184,74,0.45)`
-        : "1px solid transparent",
+        ? `1px solid ${T.gold}40`
+        : `1px solid ${T.hairline}`,
     transition: "background 0.15s ease, border 0.15s ease, color 0.15s ease",
     cursor: "default",
     flexShrink: 0,
+    fontFamily: FONTS.sans, // added base font
+    fontSize: xs ? 10 : 11, // slightly larger for readability
+    fontWeight: 600,
+    textTransform: "none", // removed uppercase
+    letterSpacing: "normal", // removed tracking
   };
 
-  // The inner element (button or contentEditable span)
   const innerElement = isRenaming ? (
     <span
       ref={editableRef}
@@ -85,11 +95,9 @@ export function TagChip({
         background: "transparent",
         border: "none",
         outline: "none",
-        fontSize: xs ? 9 : 10,
-        fontFamily: "'JetBrains Mono', monospace",
-        fontWeight: 700,
-        letterSpacing: "0.05em",
-        textTransform: "uppercase",
+        fontSize: xs ? 10 : 11,
+        fontFamily: FONTS.sans, // changed from monospace
+        fontWeight: 600,
         color: active ? T.void : T.primary,
         padding: 0,
         minWidth: "4ch",
@@ -105,16 +113,16 @@ export function TagChip({
       style={{
         padding: xs ? "2px 7px" : "3px 9px",
         borderRadius: 999,
-        fontSize: xs ? 9 : 10,
-        fontFamily: "'JetBrains Mono', monospace",
-        fontWeight: 700,
-        letterSpacing: "0.05em",
-        textTransform: "uppercase",
-        background: active ? T.gold : T.subtle,
+        fontSize: xs ? 10 : 11,
+        fontFamily: FONTS.sans, // changed from monospace
+        fontWeight: 600,
+        background: active ? T.gold : T.raised,
         color: active ? T.void : T.secondary,
-        border: active
-          ? `1px solid rgba(228,184,74,0.45)`
-          : "1px solid transparent",
+        border: isEditing
+          ? "none"
+          : active
+            ? `1px solid ${T.gold}40`
+            : `1px solid ${T.hairline}`,
         cursor: onClick || collapsed ? "pointer" : "default",
         transition: "background 0.15s, color 0.15s",
         outline: "none",
@@ -127,7 +135,7 @@ export function TagChip({
 
   return (
     <div
-      style={{...commonStyles, ...styleOverride}}
+      style={{ ...commonStyles, ...styleOverride }}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
       onDoubleClick={onDoubleClick}
@@ -153,6 +161,7 @@ export function TagChip({
             padding: "0 0 0 4px",
             transition: "color 0.2s",
             lineHeight: 1,
+            fontFamily: FONTS.sans, // added for consistency
           }}
           onMouseEnter={(e) => (e.currentTarget.style.color = T.danger)}
           onMouseLeave={(e) => (e.currentTarget.style.color = T.muted)}

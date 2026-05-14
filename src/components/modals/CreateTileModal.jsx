@@ -1,11 +1,10 @@
 // src/components/modals/CreateTileModal.jsx
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { T, WIDGET_REGISTRY } from "@constants";
+import { T, WIDGET_REGISTRY, FONTS } from "@constants";
 import { TagChip } from "@components/ui/TagChip";
 import { modalStyles as styles } from "./CreateTileModal.styles";
 
-// ----- Subcomponents -----
 const TitleInput = ({ value, onChange, onSubmit }) => (
   <input
     autoFocus
@@ -14,14 +13,8 @@ const TitleInput = ({ value, onChange, onSubmit }) => (
     onKeyDown={(e) => e.key === "Enter" && onSubmit()}
     placeholder="Tile title"
     style={styles.input}
-    onFocus={(e) => {
-      e.currentTarget.style.borderColor = T.focus;
-      e.currentTarget.style.boxShadow = T.focusRing;
-    }}
-    onBlur={(e) => {
-      e.currentTarget.style.borderColor = T.subtle;
-      e.currentTarget.style.boxShadow = "none";
-    }}
+    onFocus={(e) => (e.currentTarget.style.borderColor = T.gold)}
+    onBlur={(e) => (e.currentTarget.style.borderColor = T.hairline)}
   />
 );
 
@@ -62,26 +55,15 @@ const TagSelector = ({ selectedTags, onToggleTag, availableTags }) => (
 
 const ModalActions = ({ onCancel, onSubmit }) => (
   <div style={styles.buttonRow}>
-    <button
-      onClick={onCancel}
-      style={styles.cancelButton}
-      onFocus={(e) => (e.currentTarget.style.borderColor = T.focus)}
-      onBlur={(e) => (e.currentTarget.style.borderColor = T.subtle)}
-    >
+    <button onClick={onCancel} style={styles.cancelButton}>
       Cancel
     </button>
-    <button
-      onClick={onSubmit}
-      style={styles.submitButton}
-      onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.88")}
-      onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
-    >
+    <button onClick={onSubmit} style={styles.submitButton}>
       Create Tile →
     </button>
   </div>
 );
 
-// ----- Main Component -----
 export function CreateTileModal({ open, onClose, onCreate, availableTags }) {
   const [title, setTitle] = useState("");
   const [baseWidget, setBase] = useState("task");
@@ -96,11 +78,10 @@ export function CreateTileModal({ open, onClose, onCreate, availableTags }) {
     onClose();
   };
 
-  const handleTagToggle = (tag) => {
+  const handleTagToggle = (tag) =>
     setSel((prev) =>
       prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
     );
-  };
 
   return (
     <AnimatePresence>
@@ -118,27 +99,27 @@ export function CreateTileModal({ open, onClose, onCreate, availableTags }) {
             initial={{ opacity: 0, scale: 0.95, y: "-50%", x: "-50%" }}
             animate={{ opacity: 1, scale: 1, y: "-50%", x: "-50%" }}
             exit={{ opacity: 0, scale: 0.95, y: "-50%", x: "-50%" }}
-            transition={{ duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
+            transition={{ duration: 0.18 }}
             style={styles.container}
           >
             <h2 style={styles.title}>New Tile</h2>
+            <p style={styles.subtitle}>
+              Give it a name and pick a starting type.
+            </p>
             <div style={{ display: "flex", flexDirection: "column", gap: 13 }}>
               <TitleInput value={title} onChange={setTitle} onSubmit={submit} />
-
               <div>
-                <p style={styles.sectionLabel}>Base Layer</p>
+                <p style={styles.sectionLabel}>Start with a widget</p>
                 <WidgetSelector selectedType={baseWidget} onSelect={setBase} />
               </div>
-
               <div>
-                <p style={styles.sectionLabel}>Tags</p>
+                <p style={styles.sectionLabel}>Add tags (optional)</p>
                 <TagSelector
                   selectedTags={selTags}
                   onToggleTag={handleTagToggle}
                   availableTags={availableTags}
                 />
               </div>
-
               <ModalActions onCancel={onClose} onSubmit={submit} />
             </div>
           </motion.div>

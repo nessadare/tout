@@ -1,34 +1,38 @@
 // src/components/AppInner.styles.js
-import { T, PADDING } from "@constants";
+import { T, PADDING, FONTS } from "@constants";
 
 export const appStyles = {
   container: {
     minHeight: "100vh",
     background: T.base,
     color: T.primary,
-    fontFamily: "'JetBrains Mono','Courier New',monospace",
+    fontFamily: FONTS.sans, // changed
   },
   lensBar: {
-    margin: "14px 24px",
-    padding: "6px 13px",
-    background: T.gold10,
-    border: `1px solid ${T.gold}18`,
-    borderRadius: 8,
+    margin: "0 32px 20px 32px",
+    padding: "8px 16px",
+    background: T.raised,
+    border: `1px solid ${T.hairline}`,
+    borderLeft: `3px solid ${T.gold}`,
+    borderRadius: 12,
     display: "flex",
     alignItems: "center",
-    gap: 7,
+    gap: 8,
+    flexWrap: "wrap",
+    fontFamily: FONTS.sans, // added so children inherit
   },
   lensIndicator: {
     fontSize: 9,
     color: T.gold,
-    fontFamily: "monospace",
-    letterSpacing: "0.06em",
+    fontFamily: FONTS.sans, // was monospace
+    letterSpacing: "0.06em", // keep? optional – can remove later
     flexShrink: 0,
   },
   lensStats: {
     fontSize: 9,
     color: T.muted,
     marginLeft: 4,
+    fontFamily: FONTS.sans, // was monospace
   },
   clearButton: {
     marginLeft: "auto",
@@ -38,12 +42,14 @@ export const appStyles = {
     cursor: "pointer",
     fontSize: 10,
     outline: "none",
-    flexShrink: 0,
-    fontFamily: "monospace",
+    fontFamily: FONTS.sans, // was monospace
+    padding: "2px 8px",
+    borderRadius: 40,
+    transition: "all 0.15s",
   },
   gridMain: {
     position: "relative",
-    padding: `18px ${PADDING}px 120px`,
+    padding: `24px ${PADDING}px 100px`,
     maxWidth: 1400,
     margin: "0 auto",
     transition: "height 0.4s cubic-bezier(0.34,1.56,0.64,1)",

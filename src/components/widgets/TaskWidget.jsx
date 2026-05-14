@@ -13,7 +13,7 @@ const ProgressSection = ({ tasks }) => {
   return (
     <div style={styles.progressSection}>
       <div style={styles.progressHeader}>
-        <span style={styles.progressLabel}>PROGRESS</span>
+        <span style={styles.progressLabel}>Progress</span>
         <span style={styles.progressCount}>
           {done}/{total}
         </span>
@@ -34,7 +34,7 @@ const TaskItem = ({ task, onToggle }) => (
 
 const GhostSuggestions = ({ ghosts, onAccept, onDismiss }) => (
   <div style={styles.ghostsSection}>
-    <div style={styles.ghostsLabel}>✦ AI SUGGESTIONS</div>
+    <div style={styles.ghostsLabel}>Suggestions</div>
     {ghosts.map((g) => (
       <GhostItem
         key={g.id}

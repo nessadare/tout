@@ -1,4 +1,5 @@
-import { T } from "@constants";
+// src/components/widgets/ResourceWidget.styles.js
+import { T, FONTS } from "@constants";
 
 export const resourceStyles = {
   container: {
@@ -27,7 +28,7 @@ export const resourceStyles = {
     borderRadius: 4,
     background: `${T.teal}14`,
     color: T.teal,
-    fontFamily: "monospace",
+    fontFamily: FONTS.sans, // was monospace
   },
   stars: (rating) => ({
     fontSize: 10,
@@ -44,8 +45,8 @@ export const resourceStyles = {
   ghostsLabel: {
     fontSize: 9,
     color: T.gold,
-    fontFamily: "monospace",
-    letterSpacing: "0.08em",
+    fontFamily: FONTS.sans, // was monospace
+    letterSpacing: "normal", // removed wide tracking
     opacity: 0.8,
   },
 };

@@ -12,7 +12,7 @@ const MenuItem = ({ type, wt, onDragStart, onDragEnd }) => (
     onDragStart={(e) => onDragStart(e, type)}
     onDragEnd={onDragEnd}
     style={styles.menuItem}
-    onMouseEnter={(e) => (e.currentTarget.style.background = T.raised)}
+    onMouseEnter={(e) => (e.currentTarget.style.background = T.overlay)} // was T.raised, use overlay for consistency
     onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
   >
     <span style={styles.menuItemIcon(wt.color)}>{wt.icon}</span>
@@ -30,13 +30,15 @@ const BlankTileItem = ({ onCreateBlankTile, onClose }) => (
       onClose();
     }}
     style={styles.blankTileItem}
-    onMouseEnter={(e) => (e.currentTarget.style.background = T.raised)}
+    onMouseEnter={(e) => (e.currentTarget.style.background = T.overlay)}
     onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
   >
     <span style={styles.blankTileIcon}>⊕</span>
     <div>
-      <div style={styles.blankTileLabel}>New Empty Frame</div>
-      <div style={styles.blankTileDesc}>Blank tile shell</div>
+      <div style={styles.blankTileLabel}>Blank tile</div>{" "}
+      {/* changed from "New Empty Frame" */}
+      <div style={styles.blankTileDesc}>Start with no widgets</div>{" "}
+      {/* changed for clarity */}
     </div>
   </div>
 );
@@ -55,7 +57,9 @@ const FABButton = ({ open, toggleOpen }) => (
       e.currentTarget.style.transform = "scale(1)";
     }}
   >
-    <span style={styles.fabIcon(open)}>⊞</span>
+    <span style={styles.fabIcon(open)}>
+      {open ? "×" : "+"} {/* changed: ⊞ → + / × */}
+    </span>
   </button>
 );
 
@@ -95,7 +99,8 @@ export function FABToolbox({ onCreateBlankTile }) {
     <div style={styles.container}>
       <div style={styles.menu(open)}>
         <div style={styles.menuHeader}>
-          <span style={styles.menuHeaderText}>WIDGET TOOLBOX</span>
+          <span style={styles.menuHeaderText}>Add a widget</span>{" "}
+          {/* changed */}
         </div>
         {Object.entries(WIDGET_REGISTRY).map(([type, wt]) => (
           <MenuItem

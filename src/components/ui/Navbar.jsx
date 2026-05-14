@@ -50,22 +50,22 @@ export function Navbar({
   setSandbox,
   // lens props from AppInner – aliased to original expected names
   lenses,
-  isEditingLenses: isEditing, // ✅ alias
+  isEditingLenses: isEditing, 
   renamingId,
   renameValue,
   setRenameValue,
   dragOverIndex,
   draggedId,
-  onEditToggle: handleEditToggle, // ✅ alias
-  onStartRename: handleStartRename, // ✅ alias
-  onConfirmRename: handleConfirmRename, // ✅ alias
-  onDeleteLens: handleDeleteLens, // ✅ alias
-  onDragStart: handleDragStart, // ✅ alias
-  onDragEnd: handleDragEnd, // ✅ alias
-  onDragOver: handleDragOver, // ✅ alias
-  onDragLeave: handleDragLeave, // ✅ alias
-  onDrop: handleDrop, // ✅ alias
-  onLensClick: handleLensClick, // ✅ alias
+  onEditToggle: handleEditToggle, 
+  onStartRename: handleStartRename, 
+  onConfirmRename: handleConfirmRename, 
+  onDeleteLens: handleDeleteLens, 
+  onDragStart: handleDragStart, 
+  onDragEnd: handleDragEnd, 
+  onDragOver: handleDragOver, 
+  onDragLeave: handleDragLeave, 
+  onDrop: handleDrop, 
+  onLensClick: handleLensClick, 
 }) {
   const handleLensClickWrapper = (lens) => {
     // Note: onLensClick already handles Everything vs normal.

@@ -1,22 +1,23 @@
+// src/components/modals/CommandPalette.jsx
 import { useState, useRef, useEffect } from "react";
-import { T } from "@constants";
+import { T, FONTS } from "@constants";
 
 export function CommandPalette({ open, onClose, onCreateTile, onSetLens }) {
   const [q, setQ] = useState("");
   const [active, setActive] = useState(false);
   const ref = useRef(null);
 
-useEffect(() => {
-  if (open) {
-    const raf = requestAnimationFrame(() => setActive(true));
-    setTimeout(() => ref.current?.focus(), 50);
-    setQ("");
-    return () => cancelAnimationFrame(raf);
-  } else {
-    setActive(false);
-  }
-}, [open]);
-  
+  useEffect(() => {
+    if (open) {
+      const raf = requestAnimationFrame(() => setActive(true));
+      setTimeout(() => ref.current?.focus(), 50);
+      setQ("");
+      return () => cancelAnimationFrame(raf);
+    } else {
+      setActive(false);
+    }
+  }, [open]);
+
   if (!open) return null;
 
   const cmds = [
@@ -78,10 +79,8 @@ useEffect(() => {
     },
   ];
 
-  if (!open) return null;
-
   const filtered = cmds.filter(
-    (c) => !q || c.label.toLowerCase().includes(q.toLowerCase()),
+    (c) => !q || c.label.toLowerCase().includes(q.toLowerCase())
   );
 
   return (
@@ -91,11 +90,11 @@ useEffect(() => {
         style={{
           position: "fixed",
           inset: 0,
-          background: "rgba(6,6,8,0.82)",
+          background: "rgba(10,10,10,0.85)",
           zIndex: 300,
           backdropFilter: "blur(6px)",
           opacity: active ? 1 : 0,
-          WebkitBackdropFilter: "blur(6px)",
+          transition: "opacity 0.2s ease",
         }}
       />
       <div
@@ -107,16 +106,15 @@ useEffect(() => {
             ? "translateX(-50%) translateY(0) scale(1)"
             : "translateX(-50%) translateY(-10px) scale(0.98)",
           width: 460,
-          background: T.surface,
-          border: `1px solid ${T.active}`,
-          borderRadius: 16,
+          background: T.raised,
+          border: `1px solid ${T.hairline}`,
+          borderRadius: 20,
           zIndex: 301,
           overflow: "hidden",
-          boxShadow: `0 40px 100px rgba(0,0,0,0.95), 0 0 0 1px ${T.gold}18`,
+          boxShadow: "0 40px 100px rgba(0,0,0,0.6)",
           opacity: active ? 1 : 0,
           transition:
             "transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease",
-          // animation: "cmdIn 0.18s cubic-bezier(0.4,0,0.2,1)",
         }}
       >
         <div
@@ -129,11 +127,7 @@ useEffect(() => {
           }}
         >
           <span
-            style={{
-              color: T.muted,
-              fontSize: 14,
-              fontFamily: "monospace",
-            }}
+            style={{ color: T.muted, fontSize: 14, fontFamily: FONTS.mono }}
           >
             ⌘
           </span>
@@ -141,7 +135,7 @@ useEffect(() => {
             ref={ref}
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Type a command..."
+            placeholder="What would you like to do?"
             style={{
               flex: 1,
               background: "none",
@@ -149,23 +143,22 @@ useEffect(() => {
               outline: "none",
               fontSize: 14,
               color: T.primary,
-              fontFamily: "inherit",
+              fontFamily: FONTS.sans,
             }}
           />
           <kbd
             style={{
               fontSize: 9,
               color: T.muted,
-              background: T.raised,
+              background: T.surface,
               padding: "2px 7px",
-              borderRadius: 4,
-              fontFamily: "monospace",
+              borderRadius: 40,
+              fontFamily: FONTS.mono,
             }}
           >
             ESC
           </kbd>
         </div>
-
         <div style={{ padding: "5px 0" }}>
           {filtered.map((cmd, i) => (
             <button
@@ -182,16 +175,16 @@ useEffect(() => {
                 cursor: "pointer",
                 color: T.primary,
                 fontSize: 13,
-                fontFamily: "inherit",
+                fontFamily: FONTS.sans,
                 textAlign: "left",
                 transition: "background 0.1s",
                 outline: "none",
               }}
               onMouseEnter={(e) =>
-                (e.currentTarget.style.background = T.raised)
+                (e.currentTarget.style.background = T.overlay)
               }
               onMouseLeave={(e) => (e.currentTarget.style.background = "none")}
-              onFocus={(e) => (e.currentTarget.style.background = T.raised)}
+              onFocus={(e) => (e.currentTarget.style.background = T.overlay)}
               onBlur={(e) => (e.currentTarget.style.background = "none")}
             >
               <span style={{ color: T.gold, fontSize: 13 }}>{cmd.icon}</span>

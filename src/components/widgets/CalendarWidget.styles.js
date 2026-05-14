@@ -1,4 +1,5 @@
-import { T } from "@constants";
+// src/components/widgets/CalendarWidget.styles.js
+import { T, FONTS } from "@constants";
 
 export const calendarStyles = {
   container: {
@@ -16,7 +17,7 @@ export const calendarStyles = {
     textAlign: "center",
     fontSize: 8,
     color: T.muted,
-    fontFamily: "monospace",
+    fontFamily: FONTS.sans, // was monospace
   },
   daysGrid: {
     display: "grid",
@@ -30,7 +31,7 @@ export const calendarStyles = {
     alignItems: "center",
     justifyContent: "center",
     fontSize: 9.5,
-    fontFamily: "monospace",
+    fontFamily: FONTS.sans, // was monospace
     color: isToday ? T.void : T.secondary,
     background: isToday ? T.rose : "transparent",
     border: `1px solid ${isToday ? T.rose : T.subtle}`,

@@ -9,7 +9,7 @@ export const drawerStyles = {
     bottom: 0,
     width: 340,
     background: T.surface,
-    borderLeft: `1px solid ${T.subtle}`,
+    borderLeft: `1px solid ${T.hairline}`, // changed: T.subtle → T.hairline
     zIndex: 50,
     display: "flex",
     flexDirection: "column",
@@ -30,7 +30,7 @@ export const drawerStyles = {
     margin: 0,
     fontSize: 11,
     fontWeight: 900,
-    fontFamily: "monospace",
+    fontFamily: "'JetBrains Mono', monospace", // changed: "monospace" → specific font
     color: T.primary,
     letterSpacing: "0.12em",
   },
@@ -38,6 +38,7 @@ export const drawerStyles = {
     margin: "2px 0 0",
     fontSize: 10.5,
     color: T.secondary,
+    fontFamily: "'Inter', sans-serif", // added for clarity
   },
   closeButton: {
     background: "none",
@@ -54,24 +55,24 @@ export const drawerStyles = {
   modeButton: (isActive) => ({
     flex: 1,
     background: isActive ? T.gold20 : "transparent",
-    border: `1px solid ${isActive ? T.gold : T.subtle}`,
-    borderRadius: 8,
+    border: `1px solid ${isActive ? T.gold : T.hairline}`, // changed: T.subtle → T.hairline
+    borderRadius: 40, // changed: 8 → 40 (pill shape)
     padding: "5px 0",
     fontSize: 10,
-    fontFamily: "monospace",
+    fontFamily: "'JetBrains Mono', monospace",
     cursor: "pointer",
     color: isActive ? T.gold : T.muted,
   }),
   inputStyle: {
     width: "100%",
     background: T.raised,
-    border: `1px solid ${T.subtle}`,
+    border: `1px solid ${T.hairline}`, // changed: T.subtle → T.hairline
     borderRadius: 8,
     padding: "8px 10px",
     fontSize: 12,
     color: T.primary,
     outline: "none",
-    fontFamily: "inherit",
+    fontFamily: "'Inter', sans-serif", // changed: "inherit" → Inter
     marginBottom: 8,
   },
   quickRow: {
@@ -81,8 +82,8 @@ export const drawerStyles = {
   addButton: {
     background: T.gold20,
     border: `1px solid ${T.gold}50`,
-    borderRadius: 8,
-    padding: "0 13px",
+    borderRadius: 40, // changed: 8 → 40 (pill shape)
+    padding: "0 16px", // adjusted for pill shape
     color: T.gold,
     fontSize: 18,
     cursor: "pointer",
@@ -91,11 +92,11 @@ export const drawerStyles = {
     width: "100%",
     background: T.gold20,
     border: `1px solid ${T.gold}50`,
-    borderRadius: 8,
+    borderRadius: 40, // changed: 8 → 40
     padding: "7px 0",
     color: T.gold,
     fontSize: 12,
-    fontFamily: "monospace",
+    fontFamily: "'JetBrains Mono', monospace",
     cursor: disabled ? "not-allowed" : "pointer",
     opacity: disabled ? 0.5 : 1,
   }),
@@ -105,7 +106,7 @@ export const drawerStyles = {
     padding: "11px 14px",
     display: "flex",
     flexDirection: "column",
-    gap: 6,
+    gap: 8, // increased: 6 → 8
   },
   emptyState: {
     textAlign: "center",
@@ -113,29 +114,35 @@ export const drawerStyles = {
     opacity: 0.4,
   },
   emptyIcon: { fontSize: 30 },
-  emptyText: { color: T.muted, fontSize: 11, margin: 0 },
+  emptyText: {
+    color: T.muted,
+    fontSize: 11,
+    margin: 0,
+    fontFamily: "'Inter', sans-serif",
+  },
   item: {
     background: T.raised,
-    borderRadius: 9,
-    border: `1px solid ${T.subtle}`,
-    padding: "9px 11px",
+    borderRadius: 12, // changed: 9 → 12
+    border: `1px solid ${T.hairline}`, // changed: T.subtle → T.hairline
+    padding: "12px 14px", // increased padding
     cursor: "grab",
     transition: "all 0.15s",
   },
-  itemRow: { display: "flex", alignItems: "flex-start", gap: 6 },
-  itemIcon: { fontSize: 10, marginTop: 2 },
+  itemRow: { display: "flex", alignItems: "flex-start", gap: 8 },
+  itemIcon: { fontSize: 12, marginTop: 2 }, // increased size
   itemText: {
     margin: 0,
-    fontSize: 11.5,
+    fontSize: 12, // increased: 11.5 → 12
     color: T.primary,
     wordBreak: "break-all",
     flex: 1,
+    fontFamily: "'Inter', sans-serif",
   },
   itemFooter: {
-    fontSize: 8.5,
+    fontSize: 9, // increased: 8.5 → 9
     color: T.muted,
-    marginTop: 4,
-    fontFamily: "monospace",
+    marginTop: 6,
+    fontFamily: "'JetBrains Mono', monospace",
     display: "flex",
     justifyContent: "space-between",
   },
@@ -152,6 +159,6 @@ export const drawerStyles = {
     fontSize: 9.5,
     color: T.muted,
     textAlign: "center",
-    fontFamily: "monospace",
+    fontFamily: "'JetBrains Mono', monospace",
   },
 };

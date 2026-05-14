@@ -57,7 +57,7 @@ export function NoteWidget({ widget, onUpdate }) {
 
       {ghosts.length > 0 && (
         <div style={styles.ghostsSection}>
-          <div style={styles.ghostsLabel}>✦ AI NOTES</div>
+          <div style={styles.ghostsLabel}>Suggestions</div>
           {ghosts.map((g) => (
             <GhostItem
               key={g.id}

@@ -1,4 +1,5 @@
-import { T } from "@constants";
+// src/components/modals/ConfirmModal.jsx
+import { T, FONTS } from "@constants";
 import { focusProps } from "@utils/helpers";
 
 export function ConfirmModal({
@@ -12,10 +13,6 @@ export function ConfirmModal({
 }) {
   if (!open) return null;
 
-  const handleConfirm = () => {
-    onConfirm?.();
-  };
-
   return (
     <>
       <div
@@ -23,7 +20,7 @@ export function ConfirmModal({
         style={{
           position: "fixed",
           inset: 0,
-          background: "rgba(6,6,8,0.82)",
+          background: "rgba(10,10,10,0.85)",
           zIndex: 400,
           backdropFilter: "blur(6px)",
           WebkitBackdropFilter: "blur(6px)",
@@ -37,21 +34,20 @@ export function ConfirmModal({
           transform: "translate(-50%,-50%)",
           width: 360,
           maxWidth: "90vw",
-          background: T.surface,
-          border: `1px solid ${T.active}`,
-          borderRadius: 16,
+          background: T.raised,
+          border: `1px solid ${T.hairline}`,
+          borderRadius: 20,
           zIndex: 401,
           padding: "24px",
-          boxShadow: "0 40px 100px rgba(0,0,0,0.95)",
-          animation: "cmdIn 0.18s cubic-bezier(0.4,0,0.2,1)",
+          boxShadow: "0 40px 100px rgba(0,0,0,0.6)",
         }}
       >
         <h2
           style={{
             margin: "0 0 12px",
-            fontSize: 16,
-            fontWeight: 900,
-            fontFamily: "'Syne',sans-serif",
+            fontSize: 18,
+            fontWeight: 600,
+            fontFamily: FONTS.serif,
             color: T.primary,
           }}
         >
@@ -61,6 +57,7 @@ export function ConfirmModal({
           style={{
             margin: "0 0 20px",
             fontSize: 13,
+            fontFamily: FONTS.sans,
             color: T.secondary,
             lineHeight: 1.45,
           }}
@@ -72,33 +69,33 @@ export function ConfirmModal({
             onClick={onCancel}
             {...focusProps}
             style={{
-              padding: "10px 16px",
+              padding: "8px 16px",
               background: "none",
-              border: `1px solid ${T.subtle}`,
-              borderRadius: 9,
+              border: `1px solid ${T.hairline}`,
+              borderRadius: 40,
               color: T.secondary,
               cursor: "pointer",
-              fontFamily: "inherit",
-              fontSize: 13,
+              fontFamily: FONTS.sans,
+              fontSize: 12,
               outline: "none",
-              transition: "border-color 0.15s, background 0.15s",
+              transition: "all 0.15s",
             }}
           >
             Cancel
           </button>
           <button
-            onClick={handleConfirm}
+            onClick={onConfirm}
             {...focusProps}
             style={{
-              padding: "10px 16px",
+              padding: "8px 16px",
               background: danger ? T.danger : T.gold,
               border: "none",
-              borderRadius: 9,
+              borderRadius: 40,
               color: T.void,
               cursor: "pointer",
-              fontFamily: "inherit",
-              fontSize: 13,
-              fontWeight: 700,
+              fontFamily: FONTS.sans,
+              fontSize: 12,
+              fontWeight: 600,
               outline: "none",
               transition: "opacity 0.15s",
             }}

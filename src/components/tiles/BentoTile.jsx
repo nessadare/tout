@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useDrag } from "@contexts/DragContext";
-import { T, WIDGET_REGISTRY } from "@constants";
+import { T, WIDGET_REGISTRY, SHADOWS, FONTS } from "@constants";
 import { focusProps } from "@utils/helpers";
 import { TagChip } from "@components/ui/TagChip";
 import { WidgetBadge } from "@components/ui/WidgetBadge";
@@ -93,7 +93,7 @@ function ExpandedHeader({ tile, onExpand, onGapFill, isGapFilling }) {
             }
             onMouseLeave={(e) => (e.currentTarget.style.background = T.gold10)}
           >
-            {isGapFilling ? "✦ ..." : "✦ GAPS"}
+            {isGapFilling ? "✦ ..." : "Fill Gaps"}
           </button>
         )}
       </div>
@@ -535,9 +535,9 @@ export function BentoTile({
         position: "absolute",
         background: tileBackground,
         border: `1px solid ${borderColor}`,
-        borderRadius: 14,
-        boxShadow,
-        padding: collapsed && !isAddTile ? "10px 16px" : "14px 16px",
+        borderRadius: 20,
+        boxShadow: boxShadow !== "none" ? boxShadow : SHADOWS.tile,
+        padding: collapsed && !isAddTile ? "12px 16px" : "20px",
         display: "flex",
         flexDirection: "column",
         overflow: "hidden",
@@ -552,9 +552,9 @@ export function BentoTile({
           style={{
             position: "absolute",
             inset: 0,
-            borderRadius: collapsed ? 10 : 14,
-            pointerEvents: "auto",
-            background: `radial-gradient(circle at center, ${T.focus}20 0%, transparent 70%)`,
+            borderRadius: 20,
+            pointerEvents: "none",
+            background: `radial-gradient(circle at center, ${tile.color}20 0%, transparent 70%)`,
             backgroundSize: collapsed ? "80% 80%" : "200% 200%",
           }}
         />

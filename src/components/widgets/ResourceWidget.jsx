@@ -57,7 +57,7 @@ export function ResourceWidget({ widget, onUpdate }) {
 
       {ghosts.length > 0 && (
         <div style={styles.ghostsSection}>
-          <div style={styles.ghostsLabel}>✦ AI FOUND</div>
+          <div style={styles.ghostsLabel}>Suggestions</div>
           {ghosts.map((g) => (
             <GhostItem
               key={g.id}

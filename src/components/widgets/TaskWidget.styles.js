@@ -1,5 +1,5 @@
 // src/components/widgets/TaskWidget.styles.js
-import { T } from "@constants";
+import { T, FONTS } from "@constants";
 
 export const taskStyles = {
   container: {
@@ -18,13 +18,13 @@ export const taskStyles = {
   progressLabel: {
     fontSize: 9,
     color: T.muted,
-    fontFamily: "monospace",
-    letterSpacing: "0.06em",
+    fontFamily: FONTS.sans, // was monospace
+    letterSpacing: "normal", // removed tracking
   },
   progressCount: {
     fontSize: 9,
     color: T.muted,
-    fontFamily: "monospace",
+    fontFamily: FONTS.sans, // was monospace
   },
   taskItem: {
     display: "flex",
@@ -40,7 +40,7 @@ export const taskStyles = {
     borderRadius: 3,
     flexShrink: 0,
     marginTop: 2,
-    border: `1.5px solid ${done ? T.violet : T.active}`,
+    border: `1.5px solid ${done ? T.violet : T.active}`, // changed violet → gold
     background: done ? T.violet : "transparent",
     display: "flex",
     alignItems: "center",
@@ -66,8 +66,8 @@ export const taskStyles = {
   ghostsLabel: {
     fontSize: 9,
     color: T.gold,
-    fontFamily: "monospace",
-    letterSpacing: "0.08em",
+    fontFamily: FONTS.sans, // was monospace
+    letterSpacing: "normal", // removed tracking
     opacity: 0.8,
   },
   inputWrapper: {

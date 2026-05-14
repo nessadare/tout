@@ -189,7 +189,7 @@ const SandboxItem = ({ item, onDragStart, onDragEnd, onRemove }) => {
         <p style={styles.itemText}>{displayText}</p>
       </div>
       <div style={styles.itemFooter}>
-        <span>drag to tile</span>
+        <span>Drag to a tile</span>
         <button
           onClick={() => onRemove(item.id)}
           style={styles.deleteButton}
@@ -330,8 +330,8 @@ export function SandboxDrawer({
       <div style={styles.header}>
         <div style={styles.headerRow}>
           <div>
-            <h2 style={styles.title}>SANDBOX</h2>
-            <p style={styles.subtitle}>Sort later · drag to add</p>
+            <h2 style={styles.title}>Sandbox</h2>
+            <p style={styles.subtitle}>Dump anything. Sort later.</p>
           </div>
           <button onClick={onClose} {...focusProps} style={styles.closeButton}>
             ✕
@@ -374,7 +374,7 @@ export function SandboxDrawer({
           <div style={styles.emptyState}>
             <div style={styles.emptyIcon}>⧫</div>
             <p style={styles.emptyText}>
-              No items yet.
+              No ideas waiting.
               <br />
               Add one above.
             </p>
@@ -392,7 +392,8 @@ export function SandboxDrawer({
       </div>
 
       <div style={styles.footer}>
-        {items.length} item{items.length !== 1 ? "s" : ""} · drag to inject
+        {items.length} item{items.length !== 1 ? "s" : ""}· Drag to a tile to
+        place
       </div>
     </div>
   );

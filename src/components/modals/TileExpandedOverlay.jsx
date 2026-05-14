@@ -1,6 +1,6 @@
 // src/components/tiles/TileExpandedOverlay.jsx
 import { useState, useEffect, useCallback } from "react";
-import { T, WIDGET_REGISTRY } from "@constants";
+import { T, WIDGET_REGISTRY, FONTS } from "@constants";
 import { focusProps } from "@utils/helpers";
 import { TagChip } from "@components/ui/TagChip";
 import { WidgetBadge } from "@components/ui/WidgetBadge";
@@ -51,7 +51,7 @@ const Header = ({
         {...focusProps}
         style={styles.gapButton(isGapFilling)}
       >
-        {isGapFilling ? "✦ THINKING..." : "✦ BRIDGE GAPS"}
+        {isGapFilling ? "✦ ..." : "Fill Gaps"}
       </button>
       <button onClick={onClose} {...focusProps} style={styles.iconButton()}>
         ✕

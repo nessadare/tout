@@ -13,6 +13,7 @@ import {
   ROW_GAP,
   EXPANDED_H,
   PADDING,
+  FONTS,
 } from "@constants";
 import { SEED_TILES, SEED_SANDBOX } from "@data/seed";
 import { focusProps } from "@utils/helpers";
@@ -28,7 +29,6 @@ import { TileExpandedOverlay } from "./modals/TileExpandedOverlay";
 import { appStyles as styles } from "./AppInner.styles";
 import { useLensManager } from "@hooks/useLensManager";
 
-
 // ----- Subcomponent: Lens Status Bar -----
 const LensStatusBar = ({ activeLens, setLens, tiles }) => {
   if (activeLens.length === 0) return null;
@@ -41,7 +41,7 @@ const LensStatusBar = ({ activeLens, setLens, tiles }) => {
 
   return (
     <div style={styles.lensBar}>
-      <span style={styles.lensIndicator}>◎ LENS</span>
+      <span style={styles.lensIndicator}>◎ Active lenses</span>
       {activeLens.map((t) => (
         <TagChip
           key={t}
@@ -323,53 +323,56 @@ export function AppInner() {
       />
 
       <LensStatusBar activeLens={activeLens} setLens={setLens} tiles={tiles} />
+      <div style={{ marginTop: activeLens.length === 0 ? 24 : 0 }}>
+        <motion.main
+          ref={gridRef}
+          animate={{ height: gridHeight + 100 }}
+          transition={{ type: "spring", stiffness: 200, damping: 25 }}
+          style={styles.gridMain}
+        >
+          {layout.get("__add_tile_placeholder__") && (
+            <motion.div
+              style={{
+                position: "absolute",
+                left: layout.get("__add_tile_placeholder__")?.left,
+                top: layout.get("__add_tile_placeholder__")?.top,
+                width: layout.get("__add_tile_placeholder__")?.width,
+                height: layout.get("__add_tile_placeholder__")?.height,
+                borderRadius: 14,
+                pointerEvents: "none",
+                zIndex: 5,
+              }}
+            />
+          )}
 
-      <motion.main
-        ref={gridRef}
-        animate={{ height: gridHeight + 100 }}
-        transition={{ type: "spring", stiffness: 200, damping: 25 }}
-        style={styles.gridMain}
-      >
-        {layout.get("__add_tile_placeholder__") && (
-          <motion.div
-            style={{
-              position: "absolute",
-              left: layout.get("__add_tile_placeholder__")?.left,
-              top: layout.get("__add_tile_placeholder__")?.top,
-              width: layout.get("__add_tile_placeholder__")?.width,
-              height: layout.get("__add_tile_placeholder__")?.height,
-              borderRadius: 14,
-              pointerEvents: "none",
-              zIndex: 5,
-            }}
-          />
-        )}
+          {tilesWithAddButton.map((tile) => {
+            const rect = layout.get(tile.id);
+            if (!rect) return null;
+            const isAddTile = tile.id === "__add_tile__";
 
-        {tilesWithAddButton.map((tile) => {
-          const rect = layout.get(tile.id);
-          if (!rect) return null;
-          const isAddTile = tile.id === "__add_tile__";
-
-          return (
-            <div
-              key={tile.id}
-              onDragOver={isAddTile ? handleGridDrop : undefined}
-              onDragLeave={isAddTile ? (e) => e.preventDefault() : undefined}
-              onDrop={isAddTile ? handleGridDrop : undefined}
-            >
-              <BentoTile
-                tile={tile}
-                rect={rect}
-                onUpdateTile={isAddTile ? undefined : updateTile}
-                onGapFill={isAddTile ? undefined : handleGapFill}
-                isGapFilling={gapFillId === tile.id}
-                onExpand={isAddTile ? () => setCreateOpen(true) : setExpandedId}
-                onSandboxItemDropped={handleSandboxItemDropped}
-              />
-            </div>
-          );
-        })}
-      </motion.main>
+            return (
+              <div
+                key={tile.id}
+                onDragOver={isAddTile ? handleGridDrop : undefined}
+                onDragLeave={isAddTile ? (e) => e.preventDefault() : undefined}
+                onDrop={isAddTile ? handleGridDrop : undefined}
+              >
+                <BentoTile
+                  tile={tile}
+                  rect={rect}
+                  onUpdateTile={isAddTile ? undefined : updateTile}
+                  onGapFill={isAddTile ? undefined : handleGapFill}
+                  isGapFilling={gapFillId === tile.id}
+                  onExpand={
+                    isAddTile ? () => setCreateOpen(true) : setExpandedId
+                  }
+                  onSandboxItemDropped={handleSandboxItemDropped}
+                />
+              </div>
+            );
+          })}
+        </motion.main>
+      </div>
 
       <FABToolbox onCreateBlankTile={createBlankTile} />
       <SandboxDrawer
@@ -408,27 +411,72 @@ export function AppInner() {
       )}
 
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap');
-        html, body { margin: 0; padding: 0; }
-        body { background: ${T.base}; }
-        [draggable="true"] { cursor: grab; user-select: none; -webkit-user-select: none; }
-        [draggable="true"]:active { cursor: grabbing; }
-        * { box-sizing: border-box; }
-        *:focus { outline: none; }
-        ::-webkit-scrollbar { width: 3px; height: 3px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: ${T.subtle}; border-radius: 2px; }
-        input::placeholder, textarea::placeholder { color: ${T.muted}; }
-        [draggable="true"] { user-select: none; -webkit-user-select: none; }
-        @keyframes cmdIn {
-          from { opacity: 0; transform: translateY(-6px) scale(0.98); }
-          to   { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        @keyframes rippleIn {
-          0%   { opacity: 1; transform: scale(0.7); }
-          100% { opacity: 0; transform: scale(1.1); }
-        }
-      `}</style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: ${T.base};
+  }
+
+  body {
+    font-family: ${FONTS.sans};
+    color: ${T.primary};
+    line-height: 1.5;
+  }
+
+  /* Keep monospace for tags, labels, small metadata */
+  .mono, .tag, .label, .stats, button, .chip {
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Override all-caps for regular text */
+  h1, h2, h3, h4, p, div:not(.mono) {
+    text-transform: none;
+  }
+
+/* Scrollbar – subtle and only appears on hover */
+::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: ${T.hairline};      /* softer than T.muted */
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: ${T.muted};         /* slightly more visible on hover */
+}
+
+/* Firefox scrollbar – thin and matches */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: ${T.hairline} transparent;
+}
+
+  /* Drag & drop */
+  [draggable="true"] {
+    cursor: grab;
+    user-select: none;
+  }
+  [draggable="true"]:active {
+    cursor: grabbing;
+  }
+
+  /* Focus ring (gold) */
+  *:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px ${T.gold};
+  }
+`}</style>
     </div>
   );
 }

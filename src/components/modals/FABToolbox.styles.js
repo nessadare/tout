@@ -1,23 +1,23 @@
 // src/components/modals/FABToolbox.styles.js
-import { T } from "@constants";
+import { T, FONTS } from "@constants";
 
 export const fabStyles = {
   container: {
     position: "fixed",
-    bottom: 26,
-    left: 26,
+    bottom: 24, // changed: 26 → 24 (consistent spacing)
+    left: 24, // changed: 26 → 24
     zIndex: 60,
   },
   menu: (open) => ({
     position: "absolute",
-    bottom: 58,
+    bottom: 66, // adjusted for larger button (was 58)
     left: 0,
-    background: T.surface,
-    border: `1px solid ${T.mid}`,
-    borderRadius: 14,
+    background: T.raised, // changed: T.surface → T.raised
+    border: `1px solid ${T.hairline}`, // changed: T.mid → T.hairline
+    borderRadius: 16, // increased: 14 → 16
     padding: "9px 0",
-    boxShadow: "0 24px 64px rgba(0,0,0,0.80)",
-    minWidth: 208,
+    boxShadow: "0 24px 64px rgba(0,0,0,0.60)",
+    minWidth: 220, // slightly wider
     opacity: open ? 1 : 0,
     transform: open ? "translateY(0) scale(1)" : "translateY(10px) scale(0.97)",
     pointerEvents: open ? "all" : "none",
@@ -32,36 +32,37 @@ export const fabStyles = {
     marginBottom: 5,
   },
   menuHeaderText: {
-    fontSize: 8.5,
+    fontSize: 11,
+    fontWeight: 500,
     color: T.muted,
-    fontFamily: "monospace",
+    fontFamily: FONTS.sans,
     letterSpacing: "0.1em",
   },
   menuItem: {
     display: "flex",
     alignItems: "center",
-    gap: 11,
-    padding: "7px 14px",
+    gap: 12, // increased: 11 → 12
+    padding: "8px 14px", // increased padding
     cursor: "grab",
     transition: "background 0.12s",
     userSelect: "none",
-    WebkitUserSelect: "none",
-    MozUserSelect: "none",
   },
   menuItemIcon: (color) => ({
-    fontSize: 13,
+    fontSize: 14, // increased: 13 → 14
     color: color,
     flexShrink: 0,
     pointerEvents: "none",
   }),
   menuItemLabel: {
-    fontSize: 11.5,
+    fontSize: 12, // increased: 11.5 → 12
     color: T.primary,
     fontWeight: 600,
+    fontFamily: FONTS.sans,
   },
   menuItemDesc: {
     fontSize: 9,
     color: T.muted,
+    fontFamily: FONTS.sans,
   },
   divider: {
     height: 1,
@@ -71,33 +72,35 @@ export const fabStyles = {
   blankTileItem: {
     display: "flex",
     alignItems: "center",
-    gap: 11,
-    padding: "7px 14px",
+    gap: 12,
+    padding: "8px 14px",
     cursor: "pointer",
     transition: "background 0.12s",
   },
   blankTileIcon: {
-    fontSize: 13,
+    fontSize: 14,
     color: T.secondary,
   },
   blankTileLabel: {
-    fontSize: 11.5,
+    fontSize: 12,
     color: T.primary,
     fontWeight: 600,
+    fontFamily: FONTS.sans,
   },
   blankTileDesc: {
     fontSize: 9,
     color: T.muted,
+    fontFamily: FONTS.sans,
   },
   fabButton: (open) => ({
-    width: 48,
-    height: 48,
-    borderRadius: 13,
-    background: open ? T.gold : T.surface,
-    border: `1px solid ${open ? T.gold : T.mid}`,
+    width: 52, // changed: 48 → 52
+    height: 52, // changed: 48 → 52
+    borderRadius: 16, // changed: 13 → 16
+    background: open ? T.gold : T.raised,
+    border: `1px solid ${open ? T.gold : T.hairline}`, // changed: T.mid → T.hairline
     cursor: "pointer",
     color: open ? T.void : T.primary,
-    fontSize: 19,
+    fontSize: 22, // increased: 19 → 22
     display: "flex",
     alignItems: "center",
     justifyContent: "center",

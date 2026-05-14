@@ -1,5 +1,5 @@
 // src/components/ui/Navbar.styles.js
-import { T } from "@constants";
+import { T, FONTS } from "@constants";
 
 export const navbarStyles = {
   header: {
@@ -10,10 +10,10 @@ export const navbarStyles = {
     backdropFilter: "blur(20px)",
     WebkitBackdropFilter: "blur(20px)",
     borderBottom: `1px solid ${T.hairline}`,
-    padding: "16px 32px",
+    padding: "12px 32px", // slightly reduced vertical padding
     display: "flex",
     alignItems: "center",
-    gap: 20,
+    gap: 24,
   },
   logoContainer: {
     display: "flex",
@@ -24,36 +24,36 @@ export const navbarStyles = {
   logoBox: {
     width: 38,
     height: 38,
-    borderRadius: 10,
+    borderRadius: 12, // more rounded
     background: `linear-gradient(135deg,${T.gold},${T.violet})`,
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    fontSize: 18,
-    fontWeight: 900,
+    fontSize: 20, // slightly larger
+    fontWeight: 700,
     color: T.void,
-    fontFamily: "'Syne',sans-serif",
+    fontFamily: FONTS.serif, // Playfair for logo letter
   },
   toutTitle: {
-    fontSize: 15,
-    fontWeight: 900,
-    letterSpacing: "0.15em",
+    fontSize: 16,
+    fontWeight: 700,
+    letterSpacing: "-0.01em", // removed wide tracking
     color: T.primary,
-    fontFamily: "'Syne',sans-serif",
+    fontFamily: FONTS.serif, // Playfair for "TOUT"
   },
   toutSub: {
-    fontSize: 8.5,
+    fontSize: 9,
     color: T.muted,
-    letterSpacing: "0.08em",
-    marginTop: -1,
-    fontFamily: "monospace",
+    letterSpacing: "normal", // removed wide tracking
+    marginTop: -2,
+    fontFamily: FONTS.sans, // DM Sans, not monospace
   },
   lensesArea: {
     display: "flex",
-    gap: 6,
+    gap: 8,
     flex: 1,
     flexWrap: "wrap",
-    padding: "0 16px",
+    padding: "0 8px",
     alignItems: "center",
   },
   lensWrapper: (marginLeft) => ({
@@ -75,48 +75,52 @@ export const navbarStyles = {
   editButton: (isEditing) => ({
     fontSize: 11,
     color: isEditing ? T.gold : T.muted,
-    opacity: isEditing ? 1 : 0.6,
+    opacity: isEditing ? 1 : 0.7,
     background: "none",
     border: "none",
     cursor: "pointer",
-    fontFamily: "monospace",
+    fontFamily: FONTS.sans, // was monospace
     padding: "4px 8px",
+    borderRadius: 40, // pill shape
+    transition: "all 0.15s",
   }),
   cmdButton: {
-    background: T.surface,
-    border: `1px solid ${T.subtle}`,
-    borderRadius: 9,
-    padding: "8px 14px",
+    background: T.raised,
+    border: `1px solid ${T.hairline}`,
+    borderRadius: 40, // pill shape
+    padding: "6px 14px",
     color: T.secondary,
     cursor: "pointer",
     fontSize: 11,
-    fontFamily: "monospace",
+    fontFamily: FONTS.sans, // was monospace
+    fontWeight: 500,
     outline: "none",
-    transition: "border-color 0.15s",
+    transition: "all 0.15s",
   },
   sandboxButton: {
-    background: T.gold10,
-    border: `1px solid ${T.gold}35`,
-    borderRadius: 9,
-    padding: "8px 16px",
+    background: T.raised, // was gold10
+    border: `1px solid ${T.hairline}`,
+    borderRadius: 40, // pill shape
+    padding: "6px 16px",
     color: T.gold,
     cursor: "pointer",
-    fontSize: 10.5,
-    fontFamily: "monospace",
-    fontWeight: 800,
-    letterSpacing: "0.06em",
+    fontSize: 11,
+    fontFamily: FONTS.sans, // was monospace
+    fontWeight: 600,
+    letterSpacing: "normal", // removed tracking
     display: "flex",
     alignItems: "center",
-    gap: 7,
+    gap: 8,
     outline: "none",
-    transition: "background 0.15s",
+    transition: "all 0.15s",
   },
   sandboxBadge: {
     background: T.gold,
     color: T.void,
-    borderRadius: 999,
-    padding: "2px 7px",
-    fontSize: 9.5,
-    fontWeight: 900,
+    borderRadius: 40,
+    padding: "2px 8px",
+    fontSize: 10,
+    fontWeight: 700,
+    fontFamily: FONTS.sans,
   },
 };

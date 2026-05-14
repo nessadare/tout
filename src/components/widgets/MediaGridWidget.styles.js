@@ -1,4 +1,5 @@
-import { T } from "@constants";
+// src/components/widgets/MediaGridWidget.styles.js
+import { T, FONTS } from "@constants";
 
 export const mediaStyles = {
   container: {
@@ -25,6 +26,6 @@ export const mediaStyles = {
     margin: "4px 0 0",
     fontSize: 9,
     color: T.muted,
-    fontFamily: "monospace",
+    fontFamily: FONTS.sans, // was monospace
   },
 };
