@@ -178,6 +178,26 @@ export function useLensManager(
     [isEditing, setLens]
   );
 
+  const handleAddLens = useCallback(() => {
+    setLenses((prev) => {
+      const newId = `tag-${Date.now()}`;
+      // Generate unique name: "Tag X" where X is next number
+      const nextNumber =
+        prev.filter((l) => l.name.startsWith("Tag ")).length + 1;
+      const newTag = `Tag ${nextNumber}`;
+      const newLens = {
+        id: newId,
+        name: newTag,
+        deletable: true,
+        renameable: true,
+      };
+      // Immediately set rename mode for the new lens
+      setRenamingId(newId);
+      setRenameValue(newTag);
+      return [...prev, newLens];
+    });
+  }, []);
+  
   return {
     lenses,
     isEditing,
@@ -196,5 +216,6 @@ export function useLensManager(
     handleDragLeave,
     handleDrop,
     handleLensClick,
+    handleAddLens,
   };
 }

@@ -50,22 +50,23 @@ export function Navbar({
   setSandbox,
   // lens props from AppInner – aliased to original expected names
   lenses,
-  isEditingLenses: isEditing, 
+  isEditingLenses: isEditing,
   renamingId,
   renameValue,
   setRenameValue,
   dragOverIndex,
   draggedId,
-  onEditToggle: handleEditToggle, 
-  onStartRename: handleStartRename, 
-  onConfirmRename: handleConfirmRename, 
-  onDeleteLens: handleDeleteLens, 
-  onDragStart: handleDragStart, 
-  onDragEnd: handleDragEnd, 
-  onDragOver: handleDragOver, 
-  onDragLeave: handleDragLeave, 
-  onDrop: handleDrop, 
-  onLensClick: handleLensClick, 
+  onEditToggle: handleEditToggle,
+  onStartRename: handleStartRename,
+  onConfirmRename: handleConfirmRename,
+  onDeleteLens: handleDeleteLens,
+  onDragStart: handleDragStart,
+  onDragEnd: handleDragEnd,
+  onDragOver: handleDragOver,
+  onDragLeave: handleDragLeave,
+  onDrop: handleDrop,
+  onLensClick: handleLensClick,
+  onAddLens,
 }) {
   const handleLensClickWrapper = (lens) => {
     // Note: onLensClick already handles Everything vs normal.
@@ -131,10 +132,52 @@ export function Navbar({
             </div>
           );
         })}
-
-        <button onClick={handleEditToggle} style={styles.editButton(isEditing)}>
-          {isEditing ? "Done" : "✎"}
-        </button>
+        {isEditing && (
+          <button
+            onClick={onAddLens}
+            style={styles.addLensButton}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = T.overlay;
+              e.currentTarget.style.borderColor = T.gold;
+              e.currentTarget.style.color = T.gold;
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = T.overlay;
+              e.currentTarget.style.borderColor = T.hairline;
+              e.currentTarget.style.color = T.secondary;
+            }}
+            title="Add new lens"
+          >
+            +
+          </button>
+        )}{" "}
+        {isEditing ? (
+          <button
+            onClick={handleEditToggle}
+            style={styles.editButton(isEditing)}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.opacity = 0.6;
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.opacity = 1;
+            }}
+          >
+            Done
+          </button>
+        ) : (
+          <button
+            onClick={handleEditToggle}
+            style={styles.editButton(isEditing)}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.color = T.secondary;
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.color = T.muted;
+            }}
+          >
+            ✎
+          </button>
+        )}
       </div>
 
       <RightButtons

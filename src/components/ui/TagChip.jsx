@@ -56,7 +56,7 @@ export function TagChip({
   };
 
   const commonStyles = {
-    display: "inline-flex",
+    // display: "inline-flex",
     alignItems: "center",
     padding: isRenaming
       ? xs
@@ -86,6 +86,7 @@ export function TagChip({
 
   const innerElement = isRenaming ? (
     <span
+      className="editable-title-input"
       ref={editableRef}
       contentEditable
       suppressContentEditableWarning
@@ -102,6 +103,7 @@ export function TagChip({
         padding: 0,
         minWidth: "4ch",
         whiteSpace: "nowrap",
+        boxShadow: "none",
       }}
     >
       {renameValue}
@@ -170,6 +172,14 @@ export function TagChip({
           ✕
         </button>
       )}
+      <style>
+        {`
+          .editable-title-input:focus-visible {
+            box-shadow: none !important;
+            outline: none;
+          }
+        `}
+      </style>
     </div>
   );
 }

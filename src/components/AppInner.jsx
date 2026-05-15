@@ -282,6 +282,7 @@ export function AppInner() {
     handleDragLeave,
     handleDrop,
     handleLensClick,
+    handleAddLens,
   } = useLensManager(initialLenses, activeLens, setLens, setTiles, setSandbox);
 
   // Derive available tags (all lenses except "Everything")
@@ -320,6 +321,7 @@ export function AppInner() {
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         onLensClick={handleLensClick}
+        onAddLens={handleAddLens}
       />
 
       <LensStatusBar activeLens={activeLens} setLens={setLens} tiles={tiles} />
