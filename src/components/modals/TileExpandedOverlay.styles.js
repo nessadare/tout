@@ -160,4 +160,5 @@ export const overlayStyles = {
     color: T.muted,
     fontSize: 12,
   }),
+  expandIcon: { fontSize: 10, color: T.muted, opacity: 0.6, paddingLeft: 4 },
 };

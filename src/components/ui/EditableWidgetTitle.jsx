@@ -1,92 +1,118 @@
-import { useState } from "react";
-import { T } from "@constants";
+import { useState, useRef, useEffect, useLayoutEffect } from "react";
+import { T, FONTS } from "@constants";
 
-export function EditableWidgetTitle({ widget, onUpdateTitle, color }) {
+export function EditableWidgetTitle({
+  widget,
+  onUpdateTitle,
+  color,
+  inputStyle = {},
+}) {
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
+  const [localTitle, setLocalTitle] = useState(widget.title || "");
+  const inputRef = useRef(null);
+  const measureRef = useRef(null);
+
+  // Sync if parent updates the title from elsewhere
+  useEffect(() => {
+    setLocalTitle(widget.title || "");
+  }, [widget.title]);
+
+  // Helper to resize input to fit current text
+  const updateWidth = () => {
+    if (measureRef.current && inputRef.current) {
+      measureRef.current.textContent = localTitle || " ";
+      const width = measureRef.current.offsetWidth;
+      inputRef.current.style.width = `${Math.max(width + 12, 40)}px`;
+    }
+  };
+
+  // Set initial width before paint (prevents "very wide" flash)
+  useLayoutEffect(() => {
+    updateWidth();
+  }, [localTitle]);
+
+  // Update width on every keystroke when focused
+  useEffect(() => {
+    if (isFocused) {
+      updateWidth();
+    }
+  }, [localTitle, isFocused]);
+
+  const handleBlur = () => {
+    setIsFocused(false);
+    if (localTitle !== widget.title) {
+      onUpdateTitle(localTitle);
+    }
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter") {
+      inputRef.current?.blur();
+    }
+  };
+
+  const baseInputStyle = {
+    fontSize: 11,
+    color: T.primary,
+    background: "transparent",
+    border: "none",
+    borderBottom:
+      isFocused || isHovered
+        ? `1px solid ${T.subtle}`
+        : "1px solid transparent",
+    transition: "border-color 0.2s ease",
+    outline: "none",
+    padding: "0 1px",
+    fontFamily: FONTS.sans,
+    fontWeight: 600,
+    minWidth: "2ch",
+    boxSizing: "content-box",
+    ...inputStyle,
+  };
 
   return (
     <div
       style={{
-        display: "inline-grid",
+        display: "inline-flex",
         alignItems: "center",
-        gridTemplateColumns: "auto 18px",
-        gap: "2px",
-        cursor: "text",
+        gap: "4px",
       }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <div
-        style={{ display: "grid", position: "relative", alignItems: "center" }}
-      >
-        {/* Width Mirror */}
-        <span
-          style={{
-            gridArea: "1/1",
-            visibility: "hidden",
-            whiteSpace: "pre",
-            fontSize: 11,
-            fontFamily: "inherit",
-            fontWeight: 800,
-            padding: "0 1px",
-            minWidth: "1ch",
-          }}
-        >
-          {widget.title || "Title"}
-        </span>
-
-        <input
-          className="editable-title-input" // class to remove focus ring
-          value={widget.title || ""}
-          onChange={(e) => onUpdateTitle(e.target.value)}
-          onFocus={() => setIsFocused(true)}
-          onBlur={() => setIsFocused(false)}
-          placeholder="Title"
-          style={{
-            position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
-            fontSize: 11,
-            color: T.primary,
-            background: "transparent",
-            border: "none",
-            borderBottom:
-              isFocused || isHovered
-                ? `1px solid ${T.subtle}`
-                : "1px solid transparent",
-            transition: "border-color 0.2s ease",
-            outline: "none",
-            padding: "0 1px",
-            margin: 0,
-            fontFamily: "inherit",
-            fontWeight: 800,
-            boxShadow: "none", // ensure no box-shadow
-          }}
-        />
-      </div>
-
+      {/* Hidden measuring span – same styles as input */}
+      <span
+        ref={measureRef}
+        style={{
+          position: "absolute",
+          visibility: "hidden",
+          whiteSpace: "pre",
+          ...baseInputStyle,
+        }}
+      />
+      <input
+        ref={inputRef}
+        value={localTitle}
+        onChange={(e) => setLocalTitle(e.target.value)}
+        onFocus={() => setIsFocused(true)}
+        onBlur={handleBlur}
+        onKeyDown={handleKeyDown}
+        placeholder="Title"
+        style={baseInputStyle}
+      />
       <span
         style={{
           fontSize: 10,
           color: isFocused ? color : T.muted,
           opacity: isFocused ? 0.8 : isHovered ? 0.6 : 0.2,
-          userSelect: "none",
-          pointerEvents: "none",
+          cursor: "pointer",
           transition: "opacity 0.2s, color 0.2s",
-          textAlign: "center",
         }}
       >
         ✎
       </span>
-
-      <style>{`
-        .editable-title-input:focus-visible {
-          box-shadow: none !important;
-          outline: none;
-        }
-      `}</style>
     </div>
+
   );
 }

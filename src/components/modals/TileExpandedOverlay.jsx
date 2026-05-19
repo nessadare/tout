@@ -6,8 +6,9 @@ import { TagChip } from "@components/ui/TagChip";
 import { WidgetBadge } from "@components/ui/WidgetBadge";
 import { WidgetRenderer } from "@components/widgets/WidgetRenderer";
 import { TileEditMenu } from "@components/tiles/TileEditMenu";
-import { EditableWidgetTitle } from "@components/ui/EditableWidgetTitle";
+import { EditableWidgetTitle } from "@/components/ui/EditableWidgetTitle";
 import { overlayStyles as styles } from "./TileExpandedOverlay.styles";
+import { WidgetDetailModal } from "@components/modals/WidgetDetailModal";
 
 // ----- Subcomponents -----
 const Header = ({
@@ -60,32 +61,54 @@ const Header = ({
   </div>
 );
 
-const WidgetCard = ({ widget, index, total, onUpdateWidget, onMoveWidget }) => {
-  const [isHovered, setIsHovered] = useState(false);
+const WidgetCard = ({
+  widget,
+  index,
+  total,
+  onUpdateWidget,
+  onMoveWidget,
+  onOpenDetail,
+}) => {
+  const [titleHovered, setTitleHovered] = useState(false);
   const color = WIDGET_REGISTRY[widget.type]?.color || T.gold;
 
   return (
     <div style={styles.widgetCard}>
       <div style={styles.widgetHeader}>
         <WidgetBadge type={widget.type} title={null} />
-        <div
+        <span
           style={{
-            display: "inline-grid",
-            gridTemplateColumns: "auto 18px",
-            gap: "2px",
-            cursor: "text",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "4px",
+            fontSize: 11,
+            fontWeight: 600,
+            fontFamily: FONTS.sans,
+            color: T.primary,
+            cursor: "pointer",
+            borderBottom: titleHovered
+              ? `1px solid ${T.subtle}`
+              : "1px solid transparent",
+            transition: "border-color 0.2s ease",
+            padding: "0 1px",
           }}
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
+          onMouseEnter={() => setTitleHovered(true)}
+          onMouseLeave={() => setTitleHovered(false)}
+          onClick={() => onOpenDetail(widget)}
         >
-          <EditableWidgetTitle
-            widget={widget}
-            color={color}
-            onUpdateTitle={(newTitle) =>
-              onUpdateWidget(widget.id, { ...widget, title: newTitle })
-            }
-          />
-        </div>
+          {widget.title || ""}
+          <span
+            style={{
+              fontSize: 10,
+              opacity: titleHovered ? 1 : 0,
+              transform: titleHovered ? "scale(1)" : "scale(0.9)",
+              transition: "opacity 0.15s, transform 0.15s",
+              marginLeft: "2px",
+            }}
+          >
+            ↗
+          </span>
+        </span>
         <div style={styles.reorderControls}>
           <button
             onClick={() => onMoveWidget(widget.id, -1)}
@@ -142,6 +165,7 @@ export function TileExpandedOverlay({
 }) {
   const [mounted, setMounted] = useState(false);
   const [showEditMenu, setShowEditMenu] = useState(false);
+  const [detailWidget, setDetailWidget] = useState(null);
 
   useEffect(() => {
     const raf = requestAnimationFrame(() => setMounted(true));
@@ -184,6 +208,9 @@ export function TileExpandedOverlay({
     onClose();
   }, [tile.id, onTileDeleted, handleCloseEditMenu, onClose]);
 
+  const openDetailModal = (widget) => setDetailWidget(widget);
+  const closeDetailModal = () => setDetailWidget(null);
+
   return (
     <>
       <div onClick={onClose} style={styles.backdrop(mounted)} />
@@ -219,11 +246,19 @@ export function TileExpandedOverlay({
                 total={tile.widgets.length}
                 onUpdateWidget={updateWidget}
                 onMoveWidget={moveWidget}
+                onOpenDetail={openDetailModal}
               />
             ))
           )}
         </div>
       </div>
+      {detailWidget && (
+        <WidgetDetailModal
+          widget={detailWidget}
+          onClose={closeDetailModal}
+          onUpdateWidget={updateWidget}
+        />
+      )}
     </>
   );
 }

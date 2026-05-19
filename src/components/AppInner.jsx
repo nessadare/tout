@@ -473,11 +473,11 @@ export function AppInner() {
     cursor: grabbing;
   }
 
-  /* Focus ring (gold) */
-  *:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px ${T.gold};
-  }
+  // /* Focus ring (gold) */
+  // *:focus-visible {
+  //   outline: none;
+  //   box-shadow: 0 0 0 2px ${T.gold};
+  // }
 `}</style>
     </div>
   );
