@@ -75,40 +75,11 @@ const WidgetCard = ({
   return (
     <div style={styles.widgetCard}>
       <div style={styles.widgetHeader}>
-        <WidgetBadge type={widget.type} title={null} />
-        <span
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "4px",
-            fontSize: 11,
-            fontWeight: 600,
-            fontFamily: FONTS.sans,
-            color: T.primary,
-            cursor: "pointer",
-            borderBottom: titleHovered
-              ? `1px solid ${T.subtle}`
-              : "1px solid transparent",
-            transition: "border-color 0.2s ease",
-            padding: "0 1px",
-          }}
-          onMouseEnter={() => setTitleHovered(true)}
-          onMouseLeave={() => setTitleHovered(false)}
+        <WidgetBadge
+          type={widget.type}
+          title={widget.title || null}
           onClick={() => onOpenDetail(widget)}
-        >
-          {widget.title || ""}
-          <span
-            style={{
-              fontSize: 10,
-              opacity: titleHovered ? 1 : 0,
-              transform: titleHovered ? "scale(1)" : "scale(0.9)",
-              transition: "opacity 0.15s, transform 0.15s",
-              marginLeft: "2px",
-            }}
-          >
-            ↗
-          </span>
-        </span>
+        />
         <div style={styles.reorderControls}>
           <button
             onClick={() => onMoveWidget(widget.id, -1)}

@@ -82,7 +82,10 @@ export function AppInner() {
   const [sandboxOpen, setSandboxOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
+  const [detailWidget, setDetailWidget] = useState(null);
 
+  const openDetailModal = (widget) => setDetailWidget(widget);
+  const closeDetailModal = () => setDetailWidget(null);
   const { isDragging, dragType, endDrag } = useDrag();
 
   // Add virtual "+" tile for layout
@@ -412,6 +415,23 @@ export function AppInner() {
         />
       )}
 
+      {detailWidget && (
+        <WidgetDetailModal
+          widget={detailWidget}
+          onClose={closeDetailModal}
+          onUpdateWidget={(widgetId, updated) => {
+            // update the widget in the tiles state
+            setTiles((prev) =>
+              prev.map((tile) => ({
+                ...tile,
+                widgets: tile.widgets.map((w) =>
+                  w.id === widgetId ? updated : w
+                ),
+              }))
+            );
+          }}
+        />
+      )}
       <style>{`
   @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=JetBrains+Mono:wght@400;500;600&display=swap');
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');

@@ -9,6 +9,8 @@ import { WidgetBadge } from "@components/ui/WidgetBadge";
 import { AnimatedWidgetEntry } from "./AnimatedWidgetEntry";
 import { BlankShell } from "./BlankShell";
 import { styles } from "./BentoTile.styles";
+import { WidgetDetailModal } from "@components/modals/WidgetDetailModal";
+
 
 // ----------------------------------------------------------------------
 // Subcomponents
@@ -102,36 +104,55 @@ function ExpandedHeader({ tile, onExpand, onGapFill, isGapFilling }) {
 }
 
 function WidgetList({ widgets, onUpdateWidget, newWidgetIds }) {
+  const [detailWidget, setDetailWidget] = useState(null);
+
+  const onOpenDetailModal = (widget) => setDetailWidget(widget);
+  const onCloseDetailModal = () => setDetailWidget(null);
+
   return (
-    <motion.div layout style={styles.widgetList}>
-      <AnimatePresence mode="popLayout">
-        {widgets.map((widget, idx) => (
-          <motion.div
-            key={widget.id}
-            layout
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.9 }}
-            transition={styles.widgetTransition}
-          >
-            <div style={styles.widgetHeader}>
-              <WidgetBadge type={widget.type} title={widget.title} />
-              {widgets.length > 1 && idx > 0 && (
-                <div style={styles.widgetSeparator} />
-              )}
-            </div>
-            <AnimatedWidgetEntry
-              widget={widget}
-              onUpdate={(updated) => onUpdateWidget(widget.id, updated)}
-              isNew={newWidgetIds.has(widget.id)}
-            />
-          </motion.div>
-        ))}
-      </AnimatePresence>
-    </motion.div>
+    <>
+      <motion.div layout style={styles.widgetList}>
+        <AnimatePresence mode="popLayout">
+          {widgets.map((widget, idx) => (
+            <motion.div
+              key={widget.id}
+              layout
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              transition={styles.widgetTransition}
+            >
+              <div style={styles.widgetHeader}>
+                <WidgetBadge
+                  type={widget.type}
+                  title={widget.title || null}
+                  onClick={() => onOpenDetailModal(widget)}
+                />
+                {widgets.length > 1 && idx > 0 && (
+                  <div style={styles.widgetSeparator} />
+                )}
+              </div>
+              <AnimatedWidgetEntry
+                widget={widget}
+                onUpdate={(updated) => onUpdateWidget(widget.id, updated)}
+                isNew={newWidgetIds.has(widget.id)}
+              />
+            </motion.div>
+          ))}
+        </AnimatePresence>
+      </motion.div>
+
+      {/* Render the modal when a widget is selected */}
+      {detailWidget && (
+        <WidgetDetailModal
+          widget={detailWidget}
+          onClose={onCloseDetailModal}
+          onUpdateWidget={(updated) => onUpdateWidget(detailWidget.id, updated)}
+        />
+      )}
+    </>
   );
 }
-
 // ----------------------------------------------------------------------
 // Sandbox drop handler
 // ----------------------------------------------------------------------
