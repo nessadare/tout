@@ -1,3 +1,4 @@
+// src/components/widgets/WidgetRenderer.jsx
 import { TaskWidget } from "./TaskWidget";
 import { ResourceWidget } from "./ResourceWidget";
 import { NoteWidget } from "./NoteWidget";
@@ -5,18 +6,40 @@ import { MediaGridWidget } from "./MediaGridWidget";
 import { CalendarWidget } from "./CalendarWidget";
 import { T } from "@constants";
 
-export function WidgetRenderer({ widget, onUpdate }) {
+export function WidgetRenderer({ widget, onUpdate, readOnly = false }) {
   switch (widget.type) {
     case "task":
-      return <TaskWidget widget={widget} onUpdate={onUpdate} />;
+      return (
+        <TaskWidget widget={widget} onUpdate={onUpdate} readOnly={readOnly} />
+      );
     case "resource":
-      return <ResourceWidget widget={widget} onUpdate={onUpdate} />;
+      return (
+        <ResourceWidget
+          widget={widget}
+          onUpdate={onUpdate}
+          readOnly={readOnly}
+        />
+      );
     case "note":
-      return <NoteWidget widget={widget} onUpdate={onUpdate} />;
+      return (
+        <NoteWidget widget={widget} onUpdate={onUpdate} readOnly={readOnly} />
+      );
     case "mediagrid":
-      return <MediaGridWidget widget={widget} />;
+      return (
+        <MediaGridWidget
+          widget={widget}
+          onUpdate={onUpdate}
+          readOnly={readOnly}
+        />
+      );
     case "calendar":
-      return <CalendarWidget />;
+      return (
+        <CalendarWidget
+          widget={widget}
+          onUpdate={onUpdate}
+          readOnly={readOnly}
+        />
+      );
     default:
       return (
         <div

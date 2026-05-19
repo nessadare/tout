@@ -136,6 +136,7 @@ function WidgetList({ widgets, onUpdateWidget, newWidgetIds }) {
                 widget={widget}
                 onUpdate={(updated) => onUpdateWidget(widget.id, updated)}
                 isNew={newWidgetIds.has(widget.id)}
+                readOnly={true}
               />
             </motion.div>
           ))}
